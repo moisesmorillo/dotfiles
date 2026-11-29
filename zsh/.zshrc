@@ -11,6 +11,7 @@ fi
 if [ -f /opt/homebrew/bin/brew ]; then
 	eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
+[ -f ~/.zsh_plannotator ] && source ~/.zsh_plannotator
 
 # Zinit autoinstaller
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"

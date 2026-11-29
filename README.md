@@ -228,6 +228,8 @@ before `finishing-a-development-branch` it opens a code review of the branch dif
 later message in the same session. The tool only exists in interactive sessions; agents without it (for
 example Claude Code) fall back to presenting the plan and diff in the conversation.
 
+In Rex, `.zshrc` sets `PLANNOTATOR_BROWSER` to the stowed `~/.local/bin/plannotator-rex-browser` only when `REX_SESSION`, Rex, and Terminal Browser exist. It preserves every explicit value, including `none`, and leaves browser selection unchanged outside Rex. The launcher opens a `Plannotator` window in the current Rex session and passes the URL to `terminal-browser open --no-merge` as one argument. It does not set the global `BROWSER` variable.
+
 `pi-token-speed` separates provider latency from harness latency: a low tokens/s while streaming means the
 provider is slow, while a normal tokens/s on a long turn points at time-to-first-token, tool calls or subagent
 orchestration. It renders through `ctx.ui.setStatus`, so it does not replace the powerline footer. Token counts
@@ -242,6 +244,14 @@ project), installed through mise (`npm:backlog.md`) and exposed to Pi as the `ba
 `pi/.pi/agent/mcp.json`. Pi's native MCP support is used instead of `pi-mcp-adapter`: since Pi 1.1 MCP tools
 are exposed lazily through `codemode`/`deferred`, so the adapter's context savings no longer apply; it would
 only add prompts-as-commands, elicitation and keychain OAuth while disabling the built-in client.
+
+#### Vaultwire MCP
+
+Pi and Claude Code use the Vaultwire server at `https://vaultwire.mmorillo.dev/mcp`. Pi reads its entry and the `vault:read` OAuth scope from `pi/.pi/agent/mcp.json`. Claude Code setup runs `bash scripts/setup-vaultwire-claude.sh`. The script reads the standard user map in `~/.claude.json`. It rejects a nonempty `CLAUDE_CONFIG_DIR` to avoid another profile. It keeps an existing Vaultwire entry and adds a missing entry without starting login.
+
+The `vault:read` scope is a request, not a hard permission limit. Check the permissions shown by OAuth before you approve access. Stop if it requests write or delete access. Do not read notes while Vaultwire requests either permission.
+
+Manual Pi setup can leave `~/.pi/agent/mcp.json` as a local file instead of a Stow link. After this change merges, compare that local file with `pi/.pi/agent/mcp.json` in the merged checkout. Keep any local settings you need, then restore the Stow link from the merged checkout. Do not link the file to a temporary worktree.
 
 We keep the Pi setup lean and do not currently add these optional integrations:
 

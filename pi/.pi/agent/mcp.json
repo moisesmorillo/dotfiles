@@ -10,6 +10,12 @@
         "start"
       ],
       "description": "Backlog.md per-repository task manager (markdown tasks in backlog/)"
+    },
+    "vaultwire": {
+      "url": "https://vaultwire.mmorillo.dev/mcp",
+      "oauth": {
+        "scope": "vault:read"
+      }
     }
   }
 }
