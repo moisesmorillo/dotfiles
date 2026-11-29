@@ -247,9 +247,9 @@ only add prompts-as-commands, elicitation and keychain OAuth while disabling the
 
 #### Vaultwire MCP
 
-Pi and Claude Code use the Vaultwire server at `https://vaultwire.mmorillo.dev/mcp`. Pi reads its entry and the `vault:read` OAuth scope from `pi/.pi/agent/mcp.json`. Claude Code setup runs `bash scripts/setup-vaultwire-claude.sh`. The script checks the user server map in `~/.claude.json`, keeps an existing Vaultwire entry, and adds a missing entry without starting login.
+Pi and Claude Code use the Vaultwire server at `https://vaultwire.mmorillo.dev/mcp`. Pi reads its entry and the `vault:read` OAuth scope from `pi/.pi/agent/mcp.json`. Claude Code setup runs `bash scripts/setup-vaultwire-claude.sh`. The script reads the standard user map in `~/.claude.json`. It rejects a nonempty `CLAUDE_CONFIG_DIR` to avoid another profile. It keeps an existing Vaultwire entry and adds a missing entry without starting login.
 
-Check the permissions shown by OAuth before you approve access. Do not approve write or delete access, and do not read notes while Vaultwire requests either permission.
+The `vault:read` scope is a request, not a hard permission limit. Check the permissions shown by OAuth before you approve access. Stop if it requests write or delete access. Do not read notes while Vaultwire requests either permission.
 
 Manual Pi setup can leave `~/.pi/agent/mcp.json` as a local file instead of a Stow link. After this change merges, compare that local file with `pi/.pi/agent/mcp.json` in the merged checkout. Keep any local settings you need, then restore the Stow link from the merged checkout. Do not link the file to a temporary worktree.
 

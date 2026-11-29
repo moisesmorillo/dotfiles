@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ -n "${CLAUDE_CONFIG_DIR:-}" ]]; then
+	echo 'setup-vaultwire-claude: CLAUDE_CONFIG_DIR is not supported. Unset it to use the standard user config.' >&2
+	exit 1
+fi
+
 CONFIG="$HOME/.claude.json"
 URL='https://vaultwire.mmorillo.dev/mcp'
 

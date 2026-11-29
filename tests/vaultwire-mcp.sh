@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+unset CLAUDE_CONFIG_DIR
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP_DIR="$(mktemp -d)"
@@ -13,7 +14,7 @@ fail() {
 jq -e '
   .mcpServers.backlog.command == "mise" and
   .mcpServers.vaultwire.url == "https://vaultwire.mmorillo.dev/mcp" and
-  .mcpServers.vaultwire.oauth.scopes == ["vault:read"]
+  .mcpServers.vaultwire.oauth.scope == "vault:read"
 ' "$ROOT_DIR/pi/.pi/agent/mcp.json" >/dev/null || fail "Pi must keep Backlog and declare Vaultwire"
 
 home="$TMP_DIR/home"
@@ -39,6 +40,20 @@ if [[ "$*" == 'mcp add --transport http --scope user vaultwire https://vaultwire
 fi
 MOCK
 chmod +x "$bin/claude"
+
+profile_dir="$TMP_DIR/alternate-profile"
+mkdir -p "$profile_dir"
+printf '{"mcpServers":{"vaultwire":{"token":"do-not-read"}}}\n' >"$profile_dir/config.json"
+if HOME="$home" PATH="$bin:$PATH" CALL_LOG="$TMP_DIR/calls" CLAUDE_CONFIG_DIR="$profile_dir" \
+	bash "$ROOT_DIR/scripts/setup-vaultwire-claude.sh" >"$TMP_DIR/alternate.out" 2>&1; then
+	fail "Nonempty CLAUDE_CONFIG_DIR must fail"
+fi
+grep -Fq 'CLAUDE_CONFIG_DIR is not supported' "$TMP_DIR/alternate.out" ||
+	fail "Reject alternate Claude config paths before reading a profile"
+if grep -Fq 'do-not-read' "$TMP_DIR/alternate.out"; then
+	fail "Do not print alternate profile data"
+fi
+[[ ! -s "$TMP_DIR/calls" ]] || fail "Do not call Claude with an alternate config directory"
 
 run_setup() {
 	HOME="$home" PATH="$bin:$PATH" CALL_LOG="$TMP_DIR/calls" bash "$ROOT_DIR/scripts/setup-vaultwire-claude.sh"
