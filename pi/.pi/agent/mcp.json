@@ -14,7 +14,7 @@
     "vaultwire": {
       "url": "https://vaultwire.mmorillo.dev/mcp",
       "oauth": {
-        "scope": "vault:read"
+        "scope": "vault:read vault:write"
       }
     }
   }
