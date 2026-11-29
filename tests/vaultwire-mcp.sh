@@ -14,7 +14,7 @@ fail() {
 jq -e '
   .mcpServers.backlog.command == "mise" and
   .mcpServers.vaultwire.url == "https://vaultwire.mmorillo.dev/mcp" and
-  .mcpServers.vaultwire.oauth.scope == "vault:read"
+  .mcpServers.vaultwire.oauth.scope == "vault:read vault:write"
 ' "$ROOT_DIR/pi/.pi/agent/mcp.json" >/dev/null || fail "Pi must keep Backlog and declare Vaultwire"
 
 home="$TMP_DIR/home"
