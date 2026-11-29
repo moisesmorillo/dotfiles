@@ -228,6 +228,8 @@ before `finishing-a-development-branch` it opens a code review of the branch dif
 later message in the same session. The tool only exists in interactive sessions; agents without it (for
 example Claude Code) fall back to presenting the plan and diff in the conversation.
 
+In Rex, `.zshrc` sets `PLANNOTATOR_BROWSER` to the stowed `~/.local/bin/plannotator-rex-browser` only when `REX_SESSION`, Rex, and Terminal Browser exist. It preserves every explicit value, including `none`, and leaves browser selection unchanged outside Rex. The launcher opens a `Plannotator` window in the current Rex session and passes the URL to `terminal-browser open --no-merge` as one argument. It does not set the global `BROWSER` variable.
+
 `pi-token-speed` separates provider latency from harness latency: a low tokens/s while streaming means the
 provider is slow, while a normal tokens/s on a long turn points at time-to-first-token, tool calls or subagent
 orchestration. It renders through `ctx.ui.setStatus`, so it does not replace the powerline footer. Token counts

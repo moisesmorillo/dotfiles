@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${REX_SESSION:-}" ]]; then
+	echo 'plannotator-rex-browser: REX_SESSION is not set.' >&2
+	exit 1
+fi
+if [[ $# -ne 1 ]]; then
+	echo 'plannotator-rex-browser: expected one URL argument.' >&2
+	exit 1
+fi
+
+rex_bin=$(command -v rex) || {
+	echo 'plannotator-rex-browser: rex is not available.' >&2
+	exit 1
+}
+terminal_browser=$(command -v terminal-browser) || {
+	echo 'plannotator-rex-browser: terminal-browser is not available.' >&2
+	exit 1
+}
+
+exec "$rex_bin" window new -s "$REX_SESSION" Plannotator --shell=none -- \
+	"$terminal_browser" open --no-merge "$1"
