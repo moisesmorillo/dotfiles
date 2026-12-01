@@ -175,3 +175,7 @@ pi/.pi/agent/mcp-auth.json
 # herdr-app writes these into every mod folder (also on `herdr-app check`).
 herdr-app/.config/herdr-app/mods/*/gpui-kit.d.ts
 herdr-app/.config/herdr-app/mods/*/jsconfig.json
+
+# Hex: version only settings.json. The rest is app state (history, tokens, models).
+hex/Library/Application Support/hex/*
+!hex/Library/Application Support/hex/settings.json
