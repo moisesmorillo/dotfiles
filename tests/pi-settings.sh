@@ -49,25 +49,33 @@ jq -e '
   .lastChangelogVersion == "local-runtime-state"
 ' "$user_settings" >/dev/null || fail "managed settings must merge while preserving local keys"
 
-# Active Sol routes must use 6.2 without changes to Luna routes or reasoning levels.
+# Keep reasoning levels and auxiliary routes when the main model routes change.
 jq -e '
-  .defaultModel == "gpt-6.2-sol" and
+  .defaultModel == "gpt-6.2-astra" and
   .defaultProvider == "openai" and
   .defaultThinkingLevel == "medium" and
+  .modelThinkingLevels["openai/gpt-6.2-astra"] == "medium" and
   .modelThinkingLevels["openai/gpt-6.2-sol"] == "medium" and
   .modelThinkingLevels["openai/gpt-6-luna"] == "medium" and
-  .subagents.defaultModel == "openai/gpt-6-luna" and
-  .subagents.defaultThinking == "medium"
-' "$ROOT_DIR/pi/.pi/agent/settings.json" >/dev/null || fail "Pi must use Sol 6.2 and keep Luna defaults"
+  .subagents.defaultModel == "openai/gpt-6.2-sol" and
+  .subagents.defaultThinking == "medium" and
+  all(.subagents.agentOverrides | .worker, .reviewer, .oracle, .["code-review"], .["design-review"];
+    .thinking == "high")
+' "$ROOT_DIR/pi/.pi/agent/settings.json" >/dev/null || fail "Pi must use Astra for the session and Sol for subagents"
 
 jq -e '
-  all(.agent.plan, .agent["code-review-sol"], .agent["design-review-sol"];
+  .default_agent == "plan" and
+  .agent.plan.model == "openai/gpt-6.2-astra" and .agent.plan.variant == "medium" and
+  .agent.build.model == "openai/gpt-6.2-sol" and .agent.build.variant == "xhigh" and
+  all(.agent["code-review-sol"], .agent["design-review-sol"];
     .model == "openai/gpt-6.2-sol" and .variant == "medium") and
-  .agent.build.model == "openai/gpt-6-luna" and .agent.build.variant == "xhigh" and
   .agent.title.model == "openai/gpt-6-luna" and .agent.title.variant == "low" and
-  .model == "openai/gpt-6-luna" and .small_model == "openai/gpt-6-luna"
+  .model == "openai/gpt-6.2-astra" and .small_model == "openai/gpt-6-luna"
 ' "$ROOT_DIR/opencode/.config/opencode/opencode.json" >/dev/null ||
-	fail "OpenCode must use Sol 6.2 and keep Luna routes"
+	fail "OpenCode must use Astra for plans and Sol for builds"
+
+jq -e '.model == "openai/gpt-6.2-astra" and .small_model == "openai/gpt-6-luna"' \
+	"$ROOT_DIR/opencode.jsonc" >/dev/null || fail "The project config must keep the Astra general model"
 
 # Fast mode must use 6.2 Sol and Astra while keeping Luna and GPT-5.6 Sol.
 fast_defaults="$ROOT_DIR/pi/.pi/agent/extensions/pi-fast-lane.json"
@@ -96,10 +104,11 @@ mkdir -p "$(dirname "$extension_target")"
 printf '{"desiredActive":false,"customLocal":"keep","supportedModels":["stale/model"]}\n' >"$extension_target"
 "$ROOT_DIR/scripts/apply-pi-settings.sh" "$ROOT_DIR/pi/.pi/agent/settings.json" "$user_settings"
 jq -e '
-  .defaultModel == "gpt-6.2-sol" and .defaultThinkingLevel == "medium" and
-  .modelThinkingLevels["openai/gpt-6.2-sol"] == "medium" and
+  .defaultModel == "gpt-6.2-astra" and .defaultThinkingLevel == "medium" and
+  .modelThinkingLevels["openai/gpt-6.2-astra"] == "medium" and
+  .subagents.defaultModel == "openai/gpt-6.2-sol" and
   .customTool.enabled == true and .lastChangelogVersion == "local-runtime-state"
-' "$user_settings" >/dev/null || fail "settings sync must copy Sol 6.2 and preserve local keys"
+' "$user_settings" >/dev/null || fail "Settings sync must copy the Astra and Sol routes and keep local keys"
 jq -e '
   .persistState == true and .desiredActive == true and .customLocal == "keep" and
   (.supportedModels == input.supportedModels)

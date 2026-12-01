@@ -139,8 +139,9 @@ My personal dotfiles for macOS and GitHub Codespaces environments.
 
 - **Claude CLI** - Claude AI integration
 - **Gemini CLI** - Google Gemini integration
-- **OpenCode** - AI coding assistant with Neovim integration (Toggle sidebar: `Ctrl+x` + `b`)
-- **Pi** - AI coding assistant; the session runs `openai/gpt-6.2-sol` with medium reasoning for brainstorming, specs, plans and orchestration, while subagents default to `openai/gpt-6-luna` with medium reasoning for implementation and high reasoning for the reviewer and oracle roles.
+- **OpenCode** - AI coding assistant with Neovim integration (Toggle sidebar: `Ctrl+x` + `b`).
+  The `plan` agent uses GPT-6.2 Astra at `medium`. The `build` agent uses GPT-6.2 Sol at `xhigh`.
+- **Pi** - AI coding assistant. The session uses GPT-6.2 Astra at `medium`. Subagents default to GPT-6.2 Sol.
   Global instructions live in `pi/.pi/agent/AGENTS.md`: code changes always happen in a Git worktree under
   `~/.worktrees/<repo>/<branch>` via the superpowers `using-git-worktrees` skill, and finished branches are
   pushed and opened as pull requests by `finishing-a-development-branch`.
@@ -169,9 +170,8 @@ Restart the agent tools to load the new description. In Pi, `/reload` also works
 | Code | `/code-review [scope]` | `/prompt-workflow code-review [scope]` |
 | Design | `/design-feasibility-review <document>` | `/prompt-workflow design-feasibility-review <document>` |
 
-These commands launch dedicated subagents on GPT-6.2 Sol with medium reasoning (`openai/gpt-6.2-sol` in
-OpenCode, `openai/gpt-6.2-sol` in Pi). Pi's `/skill:...` commands instead load a skill in the
-current agent without switching models.
+These commands use dedicated GPT-6.2 Sol review agents. OpenCode uses `medium` reasoning, and Pi uses `high`.
+Pi's `/skill:...` commands load a skill in the current agent without a model change.
 
 Pi package references in `pi/.pi/agent/settings.json` are intentionally unpinned so Pi can resolve current
 releases when packages are installed or updated. Two scripts keep a machine in step with the repository:
@@ -195,14 +195,10 @@ interactive runs with `--fast` and leaves package, update, config, auth and mcp 
 
 Two more scripts start pi sessions from Backlog.md: `scripts/backlog-next-task-precheck.sh <repo> <gate>` exits 0 only when the next ready subtask of a gate task can start (no subtask in progress, no open feature pull request, no live pi session). `scripts/agent-next-task.sh <repo> <gate>` runs the precheck and starts pi with a one-line kickoff in Herdr.
 
-Model routing by phase lives in `pi/.pi/agent/settings.json`: `defaultModel` (`gpt-6.2-sol`, medium) covers the
-session, and `subagents.defaultModel` / `subagents.defaultThinking` (`openai/gpt-6-luna`, medium) cover every
-pi-subagents child that does not pin its own model; `subagents.agentOverrides` raises the `reviewer` and `oracle`
-roles to high. A one-run benchmark (implementation task with a hidden test suite) showed Luna medium and high
-equally correct, with high spending four times the reasoning tokens, so medium is the implementer default. The global `pi/.pi/agent/AGENTS.md` tells the agent which
-model to name when a superpowers skill asks for one, so implementers and task reviewers run on Luna and the
-final whole-branch review and architecture questions on Sol. The review agents in `pi/.pi/agent/agents/` pin
-Sol in their frontmatter and are unaffected by the subagent default.
+The Pi routing defaults are in `pi/.pi/agent/settings.json`. The session uses `openai/gpt-6.2-astra` at `medium`.
+Subagents use `openai/gpt-6.2-sol` at `medium` unless an agent overrides the model or reasoning level.
+The worker, reviewer, oracle, code-review and design-review roles use `high` reasoning.
+The final branch reviewer inherits the session model.
 
 Installed Pi packages and what each one covers:
 

@@ -15,13 +15,15 @@ This directory contains the OpenCode agent configuration for the dotfiles reposi
 ## Configuration
 
 ### Models
-- **Default**: `zai/glm-4.7`
-- **Small**: `zai/glm-4.7-flash`
-- **Default agent**: `plan`
 
-### Agent Models
-- **plan**: `zai/glm-4.7`
-- **build**: `zai/glm-4.7`
+| Role | Model | Reasoning |
+| --- | --- | --- |
+| General | `openai/gpt-6.2-astra` | Provider default |
+| `plan` (default agent) | `openai/gpt-6.2-astra` | `medium` |
+| `build` | `openai/gpt-6.2-sol` | `xhigh` |
+| Small model | `openai/gpt-6-luna` | Provider default |
+
+See [opencode.json](opencode.json) for all agent models and reasoning levels.
 
 ## MCP Servers
 
