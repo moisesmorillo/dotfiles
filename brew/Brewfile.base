@@ -51,3 +51,5 @@ cask "herdr-app"
 cask "tinycast"
 cask "openusage"
 cask "terminal-browser"
+tap "anomalyco/tap"
+cask "anomalyco/tap/hex", trusted: true
