@@ -2,11 +2,11 @@
   "$schema": "https://opencode.ai/config.json",
   "agent": {
     "build": {
-      "model": "openai/gpt-6-luna",
+      "model": "openai/gpt-6.2-sol",
       "variant": "xhigh"
     },
     "plan": {
-      "model": "openai/gpt-6.2-sol",
+      "model": "openai/gpt-6.2-astra",
       "variant": "medium"
     },
     "title": {
@@ -65,7 +65,7 @@
       "enabled": true
     }
   },
-  "model": "openai/gpt-6-luna",
+  "model": "openai/gpt-6.2-astra",
   "plugin": [
     "@franlol/opencode-md-table-formatter@latest",
     "opencode-smart-voice-notify@latest",
