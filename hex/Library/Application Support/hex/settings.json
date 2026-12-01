@@ -307,7 +307,7 @@
   "show_dock_icon": true,
   "sound_effect_volume": 0.5,
   "sound_effects": true,
-  "sound_theme": "analog",
+  "sound_theme": "classic",
   "terminal_paste_hotkey": null,
   "transcription": {
     "language": "auto",
