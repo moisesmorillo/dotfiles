@@ -88,7 +88,8 @@ for pattern in \
 	~/.config/herdr-app/themes/rose-pine.json \
 	~/.config/herdr-app/layouts/main-auto.json \
 	~/.config/herdr-app/mods/auto-tabs \
-	~/.orbstack/vmconfig.json; do
+	~/.orbstack/vmconfig.json \
+	"$HOME/Library/Application Support/hex/settings.json"; do
 	rm -rf "$pattern" 2>/dev/null
 done
 
@@ -96,6 +97,10 @@ done
 # as a real directory so stow only links vmconfig.json instead of folding the
 # whole directory into the repo.
 mkdir -p "$HOME/.orbstack"
+
+# The Hex data directory holds history, logs, API tokens and GB of models.
+# Make sure it exists as a real directory, so stow links only settings.json.
+mkdir -p "$HOME/Library/Application Support/hex"
 
 # ~/.config/herdr-app holds the app's runtime state (socket, telemetry, generated guides).
 # Make sure it exists as a real directory, so stow only links settings.json and the theme
