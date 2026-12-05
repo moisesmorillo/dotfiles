@@ -224,7 +224,21 @@ before `finishing-a-development-branch` it opens a code review of the branch dif
 later message in the same session. The tool only exists in interactive sessions; agents without it (for
 example Claude Code) fall back to presenting the plan and diff in the conversation.
 
-In Rex, `.zshrc` sets `PLANNOTATOR_BROWSER` to the stowed `~/.local/bin/plannotator-rex-browser` only when `REX_SESSION`, Rex, and Terminal Browser exist. It preserves every explicit value, including `none`, and leaves browser selection unchanged outside Rex. The launcher opens a `Plannotator` window in the current Rex session and passes the URL to `terminal-browser open --no-merge` as one argument. It does not set the global `BROWSER` variable.
+In Rex, `.zprofile` and `.zshrc` use the same Plannotator browser setup. The login profile also covers Pi children that Rex starts in non-interactive login shells. Other local children inherit the setting from their Pi parent.
+
+The setup selects `~/.local/bin/plannotator-rex-browser` when `REX_SESSION`, Rex, and Terminal Browser exist. It keeps explicit `PLANNOTATOR_BROWSER` values, including `none`. The launcher runs `terminal-browser open --no-merge` in a new window in the session named by `REX_SESSION`.
+
+To open an ordinary web URL in that Rex session, enter this command in Pi:
+
+```text
+!~/.local/bin/plannotator-rex-browser --web 'http://localhost:3000/'
+```
+
+In a Rex shell or a Pi child's Bash tool, use the same command without `!`. To open a terminal link this way, copy its URL and pass it as one shell-quoted argument. Use this command only for web pages, not for sign-in flows.
+
+Rex handles native terminal clicks on the client. Its URL-click event does not provide an opener override. The launcher does not change clicks, macOS `open`, `BROWSER`, sign-in handlers, or file handlers.
+
+Start a new login shell and Pi session to load the setting. A process that bypasses the shell profiles needs to inherit the setting or set `PLANNOTATOR_BROWSER` explicitly. A child needs a UI and access to the Plannotator extension and tool to start a review.
 
 `pi-token-speed` separates provider latency from harness latency: a low tokens/s while streaming means the
 provider is slow, while a normal tokens/s on a long turn points at time-to-first-token, tool calls or subagent

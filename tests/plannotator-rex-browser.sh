@@ -14,7 +14,7 @@ fail() {
 home="$TMP_DIR/home"
 bin="$TMP_DIR/bin"
 mkdir -p "$home" "$bin"
-stow -d "$ROOT_DIR" -t "$home" plannotator || fail "Stow must install the browser launcher"
+stow -d "$ROOT_DIR" -t "$home" plannotator zsh || fail "Stow must install the browser launcher and shell setup"
 
 cat >"$bin/rex" <<'MOCK'
 #!/usr/bin/env bash
@@ -27,14 +27,38 @@ exit 0
 MOCK
 chmod +x "$bin/rex" "$bin/terminal-browser"
 
-url="https://example.test/review?value=\$(touch \"$TMP_DIR/should-not-exist\");literal"
+url="https://example.test/review?value=\$(no-command)&other=literal#section"
+
+# shellcheck disable=SC2016
+result=$(HOME="$home" ZDOTDIR="$home" PATH="$bin:$PATH" REX_SESSION='rex-session' BROWSER=keep-this zsh -lc \
+	'print -rl -- "${PLANNOTATOR_BROWSER-unset}" "$BROWSER"')
+[[ "$result" == "$home/.local/bin/plannotator-rex-browser"$'\n'keep-this ]] ||
+	fail "A non-interactive Rex login shell must select the launcher without changing BROWSER"
 HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='session with spaces/id' \
 	"$home/.local/bin/plannotator-rex-browser" "$url" || fail "Launcher must open the Rex review window"
 expected="$TMP_DIR/expected"
 printf '%s\n' window new -s 'session with spaces/id' Plannotator --shell=none -- \
 	"$bin/terminal-browser" open --no-merge "$url" >"$expected"
 diff -u "$expected" "$TMP_DIR/args" || fail "Launcher must pass literal arguments to the selected Rex session"
-[[ ! -e "$TMP_DIR/should-not-exist" ]] || fail "Launcher must not evaluate URL shell text"
+HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='session with spaces/id' \
+	"$home/.local/bin/plannotator-rex-browser" --web "$url" || fail "The explicit web command must open a Rex window"
+printf '%s\n' window new -s 'session with spaces/id' Browser --shell=none -- \
+	"$bin/terminal-browser" open --no-merge "$url" >"$expected"
+diff -u "$expected" "$TMP_DIR/args" || fail "The web command must pass one URL to the selected Rex session"
+
+rm "$TMP_DIR/args"
+for invalid in 'file:///tmp/test.html' 'my-app://auth' '--split' 'https://' 'https://example.test/a b' \
+	$'https://example.test/\033shell'; do
+	if HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='rex-session' \
+		"$home/.local/bin/plannotator-rex-browser" --web "$invalid" 2>/dev/null; then
+		fail "The web command must reject invalid or non-web input"
+	fi
+done
+if HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='rex-session' \
+	"$home/.local/bin/plannotator-rex-browser" 'file:///tmp/test.html' 2>/dev/null; then
+	fail "The Plannotator launcher must reject file URLs"
+fi
+[[ ! -e "$TMP_DIR/args" ]] || fail "The launcher must reject invalid input before it calls Rex"
 
 hook="$ROOT_DIR/zsh/.zsh_plannotator"
 # shellcheck disable=SC2016
@@ -69,4 +93,4 @@ result=$(HOME="$home" PATH="$missing:/bin:/usr/bin" REX_SESSION='rex-session' zs
 	'source "$1"; print -r -- "${PLANNOTATOR_BROWSER-unset}"' zsh "$hook")
 [[ "$result" == unset ]] || fail "Do not set the launcher without Rex"
 
-echo 'PASS: Rex session targeting, literal URL arguments, explicit browser setting, non-Rex behavior, and dependency checks'
+echo 'PASS: Rex login shell, explicit web command, literal URL arguments, input checks, and browser selection'

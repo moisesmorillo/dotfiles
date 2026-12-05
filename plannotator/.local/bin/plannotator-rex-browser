@@ -5,8 +5,14 @@ if [[ -z "${REX_SESSION:-}" ]]; then
 	echo 'plannotator-rex-browser: REX_SESSION is not set.' >&2
 	exit 1
 fi
-if [[ $# -ne 1 ]]; then
-	echo 'plannotator-rex-browser: expected one URL argument.' >&2
+label=Plannotator
+if [[ "${1:-}" == --web ]]; then
+	label=Browser
+	shift
+fi
+http_url='^[Hh][Tt][Tt][Pp][Ss]?://[^/?#[:space:][:cntrl:]][^[:space:][:cntrl:]]*$'
+if [[ $# -ne 1 || ! "$1" =~ $http_url ]]; then
+	echo 'plannotator-rex-browser: expected one HTTP(S) URL.' >&2
 	exit 1
 fi
 
@@ -19,5 +25,5 @@ terminal_browser=$(command -v terminal-browser) || {
 	exit 1
 }
 
-exec "$rex_bin" window new -s "$REX_SESSION" Plannotator --shell=none -- \
+exec "$rex_bin" window new -s "$REX_SESSION" "$label" --shell=none -- \
 	"$terminal_browser" open --no-merge "$1"
