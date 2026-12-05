@@ -16,6 +16,13 @@
       "oauth": {
         "scope": "vault:read vault:write"
       }
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
     }
   }
 }
