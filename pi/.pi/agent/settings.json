@@ -1,5 +1,5 @@
 {
-  "defaultModel": "gpt-6.2-astra",
+  "defaultModel": "gpt-6.2-sol",
   "defaultProvider": "openai",
   "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
@@ -18,7 +18,7 @@
         "thinking": "high"
       },
       "worker": {
-        "thinking": "high",
+        "thinking": "medium",
         "inheritGlobalContext": true,
         "skills": [
           "code-review"
