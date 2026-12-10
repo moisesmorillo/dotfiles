@@ -89,32 +89,7 @@ defaults delete NSGlobalDomain ApplePressAndHoldEnabled 2>/dev/null || true
 defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
 defaults write com.superlogical.rex ApplePressAndHoldEnabled -bool false
 
-################################################################################
-# Rex
-################################################################################
-# Rex keeps its appearance in this preferences domain, not in ~/.config/rex/init.lua.
-# Quit Rex before you run this section, or Rex writes its old values back when it quits.
-REX_THEMES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/rex/.config/rex/themes/custom-themes.json"
-if [ -f "$REX_THEMES" ]; then
-	# Rex stores its custom themes as a JSON array in a data value.
-	defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$REX_THEMES" | tr -d '\n')"
-	defaults write com.superlogical.rex Workspace.darkThemeID -string "custom-8AABDBA9-F09D-4F43-97BB-968B906E5372"
-fi
-defaults write com.superlogical.rex Workspace.appearance -string "dark"
-defaults write com.superlogical.rex Workspace.lightThemeID -string "merino-light"
-defaults write com.superlogical.rex Workspace.interfaceStyle -string "useTheme"
-defaults write com.superlogical.rex Workspace.usesPaneGlass -bool true
-defaults write com.superlogical.rex Workspace.terminalFontName -string "JetBrainsMono Nerd Font Mono"
-defaults write com.superlogical.rex Workspace.terminalFontPointSize -string "17.5"
-defaults write com.superlogical.rex Workspace.paneDensity -string "comfortable"
-defaults write com.superlogical.rex Workspace.showsPaneHeaders -bool true
-defaults write com.superlogical.rex Workspace.inactivePaneFadeMode -string "both"
-defaults write com.superlogical.rex Workspace.tabIconTintMode -string "off"
-# Vertical tabs in a sidebar on the left.
-defaults write com.superlogical.rex Workspace.tabStyle -string "vertical"
-defaults write com.superlogical.rex Workspace.sidebarPosition -string "left"
-defaults write com.superlogical.rex Workspace.sidebarTextPointSize -float 15
-defaults write com.superlogical.rex rex.agents.names-sessions -bool true
+# Rex appearance (theme, font, tabs) is set in scripts/setup-rex.sh.
 
 # Restart affected apps
 for app in "Dock" "Finder" "SystemUIServer"; do

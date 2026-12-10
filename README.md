@@ -38,7 +38,7 @@ My personal dotfiles for macOS and GitHub Codespaces environments.
 
 - Terminal and multiplexer with sessions, vertical tabs and panes
 - Key bindings in `rex/.config/rex/init.lua`
-- Rose Pine theme, font and layout applied by `scripts/macos-settings.sh` (quit Rex first)
+- Rose Pine theme, font and layout applied by `scripts/setup-rex.sh` (quit Rex first)
 
 ### 🚀 Starship
 
