@@ -24,6 +24,9 @@ node             = "lts"
 ollama           = "latest"
 opencode         = "latest"
 pi               = "latest"
+# Plannotator CLI: plan and diff review without Pi. Keep it on the same version as the
+# Pi extension pinned in pi/.pi/agent/settings.json so both share one server and config format.
+"github:backnotprop/plannotator"         = { version = "0.29.29", bin = "plannotator" }
 pnpm             = "10"
 python           = "3.11"
 # resvg publishes no linux/arm64 build ("supported: darwin, windows, amd64"), so on the
