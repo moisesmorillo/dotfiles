@@ -33,6 +33,18 @@ readonly SEPARATOR=""
 
 # Parse input JSON (provided by Claude Code via stdin)
 input=$(cat)
+
+# Save the plan limits (rate_limits) for other tools, such as the Rex info pane
+# (rex/.config/rex/info.sh). Claude Code sends them only to this command, and only to
+# Pro and Max subscribers after the first API response. Write to a temporary file, then
+# move it, so a reader never gets a half-written file.
+RATE_LIMITS_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/claude/rate-limits.json"
+rate_limits=$(echo "$input" | jq -c '.rate_limits // empty')
+if [ -n "$rate_limits" ] && mkdir -p "$(dirname "$RATE_LIMITS_CACHE")"; then
+	echo "$rate_limits" | jq -c --argjson now "$(date +%s)" '{updated_at: $now} + .' \
+		>"$RATE_LIMITS_CACHE.$$" && mv "$RATE_LIMITS_CACHE.$$" "$RATE_LIMITS_CACHE"
+fi
+
 model_name=$(echo "$input" | jq -r '.model.display_name')
 current_dir=$(echo "$input" | jq -r '.workspace.current_dir')
 
