@@ -64,6 +64,12 @@ rex.action({
 	end,
 })
 
+-- Modules in folders beside this file, such as info/init.lua, load with require("info").
+package.path = os.getenv("HOME") .. "/.config/rex/?/init.lua;" .. package.path
+
+-- Info pane: battery, host, IP, and the Claude and Codex plan limits. See info/init.lua.
+require("info").setup({ key = PREFIX .. ">i" })
+
 -- Reload this file.
 rex.bind("cmd+shift+r", "client.config.reload")
 
