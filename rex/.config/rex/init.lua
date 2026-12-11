@@ -38,6 +38,14 @@ local function focused_cwd()
 	return reported and reported.pwd or nil
 end
 
+-- Modules in folders beside this file, such as info/init.lua, load with require("info").
+package.path = os.getenv("HOME") .. "/.config/rex/?/init.lua;" .. package.path
+local info = require("info")
+
+-- Info pane: battery, host, IP, and the Claude and Codex plan limits. See info/init.lua.
+-- cmd+alt+i is a direct key without the prefix.
+info.setup({ keys = { PREFIX .. ">i", "cmd+alt+i" } })
+
 -- lazygit in a floating pane that covers the window, in the focused pane's directory.
 -- The pane closes when lazygit exits.
 rex.action({
@@ -47,7 +55,8 @@ rex.action({
 	keywords = "git lazygit popup",
 	run = function(ctx)
 		local _, err = rex.session.new_layer({
-			window_id = nil,
+			-- The caller's tab, not the session's active tab. See info/init.lua.
+			window_id = info.caller_window(ctx),
 			bounds = { 0, 0, 1, 1 },
 			focus = true,
 			layout = rex.layout.block({
@@ -64,14 +73,11 @@ rex.action({
 	end,
 })
 
--- Modules in folders beside this file, such as info/init.lua, load with require("info").
-package.path = os.getenv("HOME") .. "/.config/rex/?/init.lua;" .. package.path
-
--- Info pane: battery, host, IP, and the Claude and Codex plan limits. See info/init.lua.
-require("info").setup({ key = PREFIX .. ">i" })
-
 -- Reload this file.
 rex.bind("cmd+shift+r", "client.config.reload")
+
+-- Direct key for lazygit, without the prefix.
+rex.bind("cmd+alt+g", "lazygit_float")
 
 -- Panes: focus (h j k l), resize (shift+h j k l), split, zoom, close.
 prefixed("h", "pane.focus.left")
