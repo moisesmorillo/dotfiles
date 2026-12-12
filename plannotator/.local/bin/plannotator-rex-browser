@@ -26,4 +26,4 @@ terminal_browser=$(command -v terminal-browser) || {
 }
 
 exec "$rex_bin" window new -s "$REX_SESSION" "$label" --shell=none -- \
-	"$terminal_browser" open --no-merge "$1"
+	"$terminal_browser" open "$1"

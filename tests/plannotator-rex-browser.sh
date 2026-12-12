@@ -38,12 +38,12 @@ HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='session with
 	"$home/.local/bin/plannotator-rex-browser" "$url" || fail "Launcher must open the Rex review window"
 expected="$TMP_DIR/expected"
 printf '%s\n' window new -s 'session with spaces/id' Plannotator --shell=none -- \
-	"$bin/terminal-browser" open --no-merge "$url" >"$expected"
+	"$bin/terminal-browser" open "$url" >"$expected"
 diff -u "$expected" "$TMP_DIR/args" || fail "Launcher must pass literal arguments to the selected Rex session"
 HOME="$home" PATH="$bin:$PATH" ARG_LOG="$TMP_DIR/args" REX_SESSION='session with spaces/id' \
 	"$home/.local/bin/plannotator-rex-browser" --web "$url" || fail "The explicit web command must open a Rex window"
 printf '%s\n' window new -s 'session with spaces/id' Browser --shell=none -- \
-	"$bin/terminal-browser" open --no-merge "$url" >"$expected"
+	"$bin/terminal-browser" open "$url" >"$expected"
 diff -u "$expected" "$TMP_DIR/args" || fail "The web command must pass one URL to the selected Rex session"
 
 rm "$TMP_DIR/args"
