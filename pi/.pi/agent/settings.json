@@ -3,7 +3,7 @@
   "defaultProvider": "openai",
   "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
-    "openai/gpt-6.2-astra": "medium",
+    "openai/gpt-6.3-astra": "medium",
     "openai/gpt-6.2-sol": "medium",
     "openai/gpt-6-luna": "medium"
   },

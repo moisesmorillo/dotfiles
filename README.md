@@ -195,10 +195,13 @@ interactive runs with `--fast` and leaves package, update, config, auth and mcp 
 
 Two more scripts start pi sessions from Backlog.md: `scripts/backlog-next-task-precheck.sh <repo> <gate>` exits 0 only when the next ready subtask of a gate task can start (no subtask in progress, no open feature pull request, no live pi session). `scripts/agent-next-task.sh <repo> <gate>` runs the precheck and starts pi with a one-line kickoff in Herdr.
 
-The Pi routing defaults are in `pi/.pi/agent/settings.json`. The session uses `openai/gpt-6.2-astra` at `medium`.
+The Pi routing defaults are in `pi/.pi/agent/settings.json`. The session uses `openai/gpt-6.2-sol` at `medium`.
 Subagents use `openai/gpt-6.2-sol` at `medium` unless an agent overrides the model or reasoning level.
-The worker, reviewer, oracle, code-review and design-review roles use `high` reasoning.
+The worker role uses `medium` reasoning. The reviewer, oracle, code-review and design-review roles use `high`.
 The final branch reviewer inherits the session model.
+
+`openai/gpt-6.3-astra` is available for manual use at `medium`. Sol medium scored better in the 2026-12-08 and
+2026-12-11 evaluations. Pi 1.8 does not include Astra 6.3 in its catalog, so `~/.pi/agent/models.json` adds it locally.
 
 Installed Pi packages and what each one covers:
 
