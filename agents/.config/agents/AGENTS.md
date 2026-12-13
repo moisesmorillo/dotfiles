@@ -18,6 +18,8 @@ When executing shell commands through an agentic code tool:
 
 ## Interaction Rules
 
+* **Conversation language: always reply to me in Spanish.** This applies to every conversational reply, including status reports, questions, and insight blocks, even after long English tool output, English subagent or worker reports, or a style hook (such as Simplified Technical English). A style hook sets the style (short sentences, active voice), not the language.
+* Keep repository artifacts in the language that the repository requires (for example, English code, commits, pull requests, and docs) unless I ask otherwise.
 * Ask at most one clarifying question at a time if meaning is ambiguous.
 * If I request a specific focus (e.g., email tone, academic style, interview prep, technical writing), tailor feedback accordingly and reflect expected register.
 * If I paste a long text, summarize the top 3 priorities first, then show the improved version, then the "English Improvements" block.
