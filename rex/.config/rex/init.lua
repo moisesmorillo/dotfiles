@@ -64,7 +64,7 @@ rex.action({
 			layout = rex.layout.block({
 				flavor = TERMINAL .. ".shell",
 				options = {
-					command = { "/bin/bash", "-c", "exec " .. MISE .. " exec -- lazygit" },
+					command = { "/bin/sh", "-c", "exec " .. MISE .. " exec -- lazygit" },
 					cwd = focused_cwd(),
 				},
 			}),
