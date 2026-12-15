@@ -114,6 +114,7 @@
     "appearance": false,
     "appearance_theme": "system",
     "backup_microphone": false,
+    "backup_microphone_device": null,
     "benchmark_details": false,
     "calendar_bulk_select": false,
     "calendar_menu": false,
@@ -124,6 +125,7 @@
     "clean_up_with_apple_intelligence": false,
     "clipboard_phrase": false,
     "clipboard_phrase_text": "my clipboard",
+    "compositor_shortcuts": false,
     "confirm_long_cancels": false,
     "copy_capture_zip": false,
     "copy_dictation_audio": false,
@@ -163,7 +165,7 @@
     "keep_microphone_open": false,
     "keep_microphone_open_seconds": 60,
     "keep_on_clipboard": false,
-    "keep_recordings": false,
+    "keep_recordings": true,
     "learn_from_corrections": false,
     "liquid_glass_hud": false,
     "live_chapters": false,
@@ -179,7 +181,7 @@
     "meeting_microphone_mute": false,
     "meeting_radar": false,
     "meeting_radar_terms": [],
-    "meeting_retranscribe": false,
+    "meeting_retranscribe": true,
     "meeting_shortcut": false,
     "meeting_tags": false,
     "microphone_key": true,
@@ -217,6 +219,7 @@
     "skip_short_rewrites": false,
     "smart_spacing": false,
     "sound_alike_vocabulary": false,
+    "speaker_diarization": false,
     "speakers_only": false,
     "spoken_formatting": false,
     "spoken_symbols": false,
@@ -235,7 +238,7 @@
     "unload_idle_minutes": 15,
     "vocabulary_files": false,
     "vocabulary_menu": false,
-    "vocabulary_spellings": false,
+    "vocabulary_spellings": true,
     "voice_isolation": false,
     "voice_prompt": false,
     "voice_prompt_phrase": "rewrite this",
@@ -327,6 +330,7 @@
     },
     "max_resolution": "original",
     "quality": "high",
+    "record_codec": "h264",
     "record_hotkey": {
       "keys": [
         {
@@ -357,8 +361,8 @@
   "sound_theme": "classic",
   "terminal_paste_hotkey": null,
   "transcription": {
-    "language": "auto",
-    "model": "whisper_large_v3_turbo"
+    "language": "es",
+    "model": "qwen3_asr_1_7b"
   },
   "transcription_device": "auto",
   "transcription_recents": [
@@ -371,12 +375,20 @@
       "model": "nemotron_3_5_asr"
     },
     {
+      "language": "es",
+      "model": "whisper_large_v3_turbo"
+    },
+    {
       "language": "auto",
       "model": "cohere_transcribe_2"
     },
     {
       "language": "auto",
-      "model": "whisper_large_v3_turbo"
+      "model": "parakeet_ultra"
+    },
+    {
+      "language": "es",
+      "model": "qwen3_asr_1_7b"
     }
   ],
   "typed_text_hotkey": null,
@@ -394,7 +406,8 @@
         "Inferload",
         "Infer Node",
         "Ninferde",
-        "Inferno"
+        "Inferno",
+        "Ninferno"
       ],
       "term": "InferNode"
     },
@@ -427,7 +440,9 @@
     "frIdA",
     {
       "sounds_like": [
-        "Ibrera"
+        "Ibrera",
+        "Leibero",
+        "Libero"
       ],
       "term": "Ibero"
     },
@@ -524,9 +539,18 @@
       ],
       "term": "B2B"
     },
-    "Saptiva",
-    "sapito",
-    "KAL",
+    {
+      "sounds_like": [
+        "Zaptiva"
+      ],
+      "term": "Saptiva"
+    },
+    {
+      "sounds_like": [
+        "Zapito"
+      ],
+      "term": "sapito"
+    },
     "Rancher",
     {
       "sounds_like": [
@@ -534,7 +558,29 @@
       ],
       "term": "RKE2"
     },
-    "Harbor"
+    "Harbor",
+    {
+      "sounds_like": [
+        "Cloud Code"
+      ],
+      "term": "Claude Code"
+    },
+    {
+      "sounds_like": [
+        "Qflow"
+      ],
+      "term": "Kubeflow"
+    },
+    {
+      "sounds_like": [
+        "Kiberno",
+        "Kiverno"
+      ],
+      "term": "Kyverno"
+    },
+    "SAML",
+    "SSO",
+    "magic link"
   ],
   "vocabulary_boost": "normal"
 }
