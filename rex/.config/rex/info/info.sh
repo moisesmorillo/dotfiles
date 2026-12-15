@@ -187,10 +187,12 @@ cached_api() {
 	printf '%s' "$fresh"
 }
 
-# Claude, source 1: the usage endpoint, with the Claude Code login from the macOS keychain.
+# Claude, source 1: the usage endpoint, with the Claude Code login. macOS keeps it in the
+# keychain. Linux, such as a sandbox, keeps it in ~/.claude/.credentials.json.
 claude_live() {
 	local creds token expires_ms plan body
-	creds=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null) || return 1
+	creds=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null) ||
+		creds=$(cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json" 2>/dev/null) || return 1
 	token=$(jq -r '.claudeAiOauth.accessToken // empty' <<<"$creds")
 	expires_ms=$(jq -r '.claudeAiOauth.expiresAt // 0' <<<"$creds")
 	plan=$(jq -r '.claudeAiOauth.subscriptionType // empty' <<<"$creds")

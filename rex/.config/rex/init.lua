@@ -8,7 +8,9 @@ local TERMINAL = "com.superlogical.terminal"
 
 -- A command block gets a login PATH without ~/.local/bin, because only an interactive zsh
 -- loads .zshrc. Call mise by its full path. `mise exec` then puts every mise tool on PATH.
-local MISE = os.getenv("HOME") .. "/.local/bin/mise"
+-- A shell command, not a path: the pane runs on the server of the session, which can be
+-- another machine (a sandbox reached over ssh) with another $HOME. Its shell expands it.
+local MISE = '"$HOME/.local/bin/mise"'
 
 -- Prefix for the tmux-style bindings. It works on every client:
 --   Mac:    tap Caps Lock (Karabiner sends ctrl+space; hold stays Hyper for AeroSpace).
@@ -62,7 +64,7 @@ rex.action({
 			layout = rex.layout.block({
 				flavor = TERMINAL .. ".shell",
 				options = {
-					command = { MISE, "exec", "--", "lazygit" },
+					command = { "/bin/sh", "-c", "exec " .. MISE .. " exec -- lazygit" },
 					cwd = focused_cwd(),
 				},
 			}),
