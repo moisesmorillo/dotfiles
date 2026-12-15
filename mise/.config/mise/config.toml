@@ -26,27 +26,28 @@ opencode         = "latest"
 pi               = "latest"
 # Plannotator CLI: plan and diff review without Pi. Keep it on the same version as the
 # Pi extension pinned in pi/.pi/agent/settings.json so both share one server and config format.
-"github:backnotprop/plannotator"         = { version = "0.29.29", bin = "plannotator" }
-pnpm             = "10"
-python           = "3.11"
+"github:backnotprop/plannotator" = { version = "0.29.29", bin = "plannotator" }
+pnpm                             = "10"
+python                           = "3.11"
 # resvg publishes no linux/arm64 build ("supported: darwin, windows, amd64"), so on the
 # aarch64 devcontainer every `mise install` ended in a red ERROR line. Scope it to the
 # platforms it actually ships for and mise skips it silently elsewhere.
-resvg                                    = { version = "latest", os = ["macos", "windows", "linux/x64"] }
-ripgrep                                  = "latest"
-rust                                     = "1"
-rust-analyzer                            = "latest"
-sqlite                                   = "3"
-starship                                 = "latest"
-terraform                                = "latest"
-tflint                                   = "latest"
-"npm:backlog.md"                         = "latest"
-usage                                    = "latest"
-uv                                       = "latest"
-wrangler                                 = "4"
-yarn                                     = "1"
-yazi                                     = "latest"
-yq                                       = "latest"
+resvg            = { version = "latest", os = ["macos", "windows", "linux/x64"] }
+ripgrep          = "latest"
+rust             = "1"
+rust-analyzer    = "latest"
+sqlite           = "3"
+starship         = "latest"
+terraform        = "latest"
+tflint           = "latest"
+"npm:backlog.md" = "latest"
+usage            = "latest"
+uv               = "latest"
+wrangler         = "4"
+yarn             = "1"
+yazi             = "latest"
+yq               = "latest"
+opentofu         = "1.13.11"
 
 [settings]
 auto_install                        = false
