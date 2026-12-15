@@ -73,11 +73,14 @@ duration() {
 
 # Age of a file in seconds. A missing file is very old.
 file_age() {
-	if [ -e "$1" ]; then
-		echo $(($(date +%s) - $(stat -f %m "$1")))
-	else
-		echo 999999999
-	fi
+	local mtime
+	# GNU stat (Linux) takes -c %Y. BSD stat (macOS) rejects -c and takes -f %m.
+	# Try GNU first: GNU stat accepts -f too, but prints file system data with it.
+	mtime=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null)
+	case "$mtime" in
+	'' | *[!0-9]*) echo 999999999 ;; # Missing, or removed after a failed stat: very old.
+	*) echo $(($(date +%s) - mtime)) ;;
+	esac
 }
 
 ################################################################################
@@ -86,6 +89,8 @@ file_age() {
 
 battery_line() {
 	local batt pct icon source remaining
+	# Only macOS has pmset. A Linux server, such as a sandbox, has no battery to show.
+	command -v pmset >/dev/null 2>&1 || return 0
 	batt=$(pmset -g batt)
 	pct=$(grep -oE '[0-9]+%' <<<"$batt" | head -n 1)
 	case "$batt" in
@@ -123,6 +128,11 @@ host_lines() {
 	# The interface of the default route, such as en0 for Wi-Fi.
 	iface=$(route -n get default 2>/dev/null | awk '/interface:/ { print $2 }')
 	local_ip=$([ -n "$iface" ] && ipconfig getifaddr "$iface" 2>/dev/null)
+	# Linux has no route get or ipconfig. Ask ip for the route to a public address.
+	if [ -z "$iface" ] && command -v ip >/dev/null 2>&1; then
+		read -r iface local_ip < <(ip -4 route get 1.1.1.1 2>/dev/null |
+			awk '{ for (i = 1; i < NF; i++) { if ($i == "dev") d = $(i + 1); if ($i == "src") s = $(i + 1) } } END { print d, s }')
+	fi
 	printf '  🌐  %sIP%s        %s%s%s' "$TEXT" "$RESET" "$BOLD" "${local_ip:-offline}" "$RESET"
 	[ -n "$iface" ] && printf ' %s(%s)%s' "$SUBTLE" "$iface" "$RESET"
 	if command -v tailscale >/dev/null 2>&1; then

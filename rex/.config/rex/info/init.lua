@@ -60,6 +60,13 @@ function M.setup(opts)
 		config[k] = v
 	end
 	local script = module_dir() .. "/info.sh"
+	-- The pane runs on the server of the session, which can be another machine (a
+	-- sandbox reached over ssh) with another $HOME. A path under this $HOME goes to the
+	-- shell as "$HOME/...", so the server's shell resolves it against its own $HOME.
+	local home = os.getenv("HOME")
+	if home and script:sub(1, #home + 1) == home .. "/" then
+		script = "$HOME" .. script:sub(#home + 1)
+	end
 
 	rex.action({
 		name = config.action,
@@ -74,7 +81,7 @@ function M.setup(opts)
 				layout = rex.layout.block({
 					flavor = TERMINAL .. ".shell",
 					label = "Info",
-					options = { command = { "/bin/bash", script } },
+					options = { command = { "/bin/bash", "-c", 'exec /bin/bash "' .. script .. '"' } },
 				}),
 			})
 			if err then
