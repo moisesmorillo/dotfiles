@@ -45,4 +45,21 @@ empty_dir="$TMP_DIR/empty"
 [ "$(jq -r .statusLine.type "$empty_dir/settings.json")" = "command" ] ||
 	fail "A missing settings file must be created with the status line"
 
+bad_dir="$TMP_DIR/bad"
+mkdir -p "$bad_dir"
+printf 'not json\n' >"$bad_dir/settings.json"
+"$ROOT_DIR/scripts/apply-claude-statusline.sh" "$ROOT_DIR/claude/.claude/settings.json" "$bad_dir" 2>/dev/null &&
+	fail "A target that is not JSON must fail"
+[ "$(cat "$bad_dir/settings.json")" = "not json" ] || fail "A target that is not JSON must stay as it was"
+
+link_dir="$TMP_DIR/link"
+mkdir -p "$link_dir"
+cp "$TMP_DIR/empty/settings.json" "$TMP_DIR/real-settings.json"
+jq 'del(.statusLine)' "$TMP_DIR/real-settings.json" >"$TMP_DIR/real.tmp" && mv "$TMP_DIR/real.tmp" "$TMP_DIR/real-settings.json"
+ln -s "$TMP_DIR/real-settings.json" "$link_dir/settings.json"
+"$ROOT_DIR/scripts/apply-claude-statusline.sh" "$ROOT_DIR/claude/.claude/settings.json" "$link_dir"
+[ -L "$link_dir/settings.json" ] || fail "A settings symlink must stay a symlink"
+[ "$(jq -r .statusLine.type "$TMP_DIR/real-settings.json")" = "command" ] ||
+	fail "The file behind a settings symlink must get the status line"
+
 echo "PASS: claude statusline"
