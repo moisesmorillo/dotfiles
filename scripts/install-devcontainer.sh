@@ -124,6 +124,9 @@ if ! mise install; then
 	     "(e.g. resvg/colima/lima on linux/arm64) and were skipped; everything else installed."
 fi
 mise exec -- "$ROOT_DIR/scripts/apply-pi-settings.sh"
+# The sandbox owns ~/.claude/settings.json, so the `claude` package is not stowed. Link the
+# status line and set its key in the sandbox's copy instead (see the script).
+mise exec -- "$ROOT_DIR/scripts/apply-claude-statusline.sh"
 mise exec -- "$ROOT_DIR/scripts/sync-pi-packages.sh"
 mise exec -- bat cache --build 2>/dev/null || true
 
