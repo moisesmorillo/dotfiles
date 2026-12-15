@@ -73,13 +73,14 @@ duration() {
 
 # Age of a file in seconds. A missing file is very old.
 file_age() {
-	if [ -e "$1" ]; then
-		# GNU stat (Linux) takes -c %Y. BSD stat (macOS) rejects -c and takes -f %m.
-		# Try GNU first: GNU stat accepts -f too, but prints file system data with it.
-		echo $(($(date +%s) - $(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")))
-	else
-		echo 999999999
-	fi
+	local mtime
+	# GNU stat (Linux) takes -c %Y. BSD stat (macOS) rejects -c and takes -f %m.
+	# Try GNU first: GNU stat accepts -f too, but prints file system data with it.
+	mtime=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null)
+	case "$mtime" in
+	'' | *[!0-9]*) echo 999999999 ;; # Missing, or removed after a failed stat: very old.
+	*) echo $(($(date +%s) - mtime)) ;;
+	esac
 }
 
 ################################################################################
