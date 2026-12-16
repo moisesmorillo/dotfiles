@@ -152,6 +152,7 @@ Reusable skills are owned by the separate `ai-engineering` repository. Pi and Op
 The dotfiles manage the Terminal Browser skill because it ships with the macOS tool setup.
 Pi, Codex, Gemini CLI, Amp, and OpenCode can find it in `~/.agents/skills`.
 Claude Code uses its own skills directory. Both paths use the same `SKILL.md`.
+The installer links `delegate-to-pi` only for Claude Code. Use it for implementation tasks in visible Rex tabs.
 
 Before updating an existing checkout, check `agents/.config/agents/skills/terminal-browser`.
 If it is an untracked link into Homebrew `Caskroom`, remove only that link so Git can install the skill directory.
