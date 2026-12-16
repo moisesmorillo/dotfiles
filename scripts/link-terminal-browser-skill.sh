@@ -63,6 +63,17 @@ for skills_dir in "$HOME/.agents/skills" "$claude_home/skills"; do
 	ln -s "$source_dir" "$entry"
 done
 
+# Only Claude Code delegates to pi. Keep this link outside the shared skills directory.
+entry="$claude_home/skills/delegate-to-pi"
+source_dir="$HOME/.config/agents/skills/delegate-to-pi"
+if [[ ! "$entry" -ef "$source_dir" ]]; then
+	if [[ -L "$claude_home/skills" || -e "$entry" || -L "$entry" ]]; then
+		printf 'Cannot add a Claude-only skill at %s. Check the existing links.\n' "$entry" >&2
+		exit 1
+	fi
+	ln -s "$source_dir" "$entry"
+fi
+
 # These agents also read ~/.agents/skills. Keep custom entries in their native paths.
 for skills_dir in "${CODEX_HOME:-$HOME/.codex}/skills" "$HOME/.gemini/skills" \
 	"${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills" "${XDG_CONFIG_HOME:-$HOME/.config}/amp/skills"; do
