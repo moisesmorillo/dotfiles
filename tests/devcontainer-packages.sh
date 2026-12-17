@@ -10,10 +10,12 @@ fail() {
 	exit 1
 }
 
-command -v stow >/dev/null 2>&1 || {
-	echo "SKIP: stow is not installed"
-	exit 0
-}
+for tool in stow jq; do
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "SKIP: $tool is not installed"
+		exit 0
+	}
+done
 
 stow_packages="$ROOT_DIR/scripts/stow-devcontainer-packages.sh"
 package_settings="$ROOT_DIR/devcontainer/terminal-browser/.config/terminal-browser/settings.json"
@@ -57,6 +59,25 @@ cp "$TMP_DIR/again.json" "$home/$rel"
 "$stow_packages" "$ROOT_DIR/devcontainer" "$home" >/dev/null
 [ "$(jq -r '."render.fps"' "$home/$rel.pre-dotfiles")" = "display" ] ||
 	fail "The first backup must be kept"
+
+# The skip list and the explicit list of install-devcontainer.sh apply here too.
+home="$TMP_DIR/skipped"
+mkdir -p "$home"
+DOTFILES_SKIP_PACKAGES="zsh terminal-browser" "$stow_packages" "$ROOT_DIR/devcontainer" "$home" >/dev/null
+[ ! -e "$home/$rel" ] || fail "A package in DOTFILES_SKIP_PACKAGES must not be stowed"
+DOTFILES_PACKAGES="zsh nvim" "$stow_packages" "$ROOT_DIR/devcontainer" "$home" >/dev/null
+[ ! -e "$home/$rel" ] || fail "A package that is not in DOTFILES_PACKAGES must not be stowed"
+DOTFILES_PACKAGES="zsh terminal-browser" "$stow_packages" "$ROOT_DIR/devcontainer" "$home" >/dev/null
+[ "$home/$rel" -ef "$package_settings" ] || fail "A package in DOTFILES_PACKAGES must be stowed"
+
+# A link to some other file is a conflict: fail and leave the link as it was.
+home="$TMP_DIR/foreign"
+mkdir -p "$home/.config/terminal-browser"
+ln -s "$TMP_DIR/again.json" "$home/$rel"
+if "$stow_packages" "$ROOT_DIR/devcontainer" "$home" >/dev/null 2>&1; then
+	fail "A link to another file must be reported as a conflict"
+fi
+[ "$(readlink "$home/$rel")" = "$TMP_DIR/again.json" ] || fail "A link to another file must stay"
 
 # A missing stow directory is not an error.
 "$stow_packages" "$TMP_DIR/missing" "$TMP_DIR/new" || fail "A missing stow directory must not fail"
