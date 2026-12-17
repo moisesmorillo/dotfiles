@@ -1,7 +1,7 @@
 [tools]
 bat              = "latest"
 bun              = "latest"
-claude-code      = "latest"
+claude-code      = { version = "latest", minimum_release_age = "0s" }
 codex            = "latest"
 colima           = "latest"
 devcontainer-cli = "latest"
@@ -23,7 +23,7 @@ neovim           = "latest"
 node             = "lts"
 ollama           = "latest"
 opencode         = "latest"
-pi               = "1.10" # First Pi release with GPT-6.3 Astra in the bundled catalog.
+pi               = { version = "latest", minimum_release_age = "0s" }
 # Plannotator CLI: plan and diff review without Pi. Keep it on the same version as the
 # Pi extension pinned in pi/.pi/agent/settings.json so both share one server and config format.
 "github:backnotprop/plannotator" = { version = "0.29.29", bin = "plannotator" }
