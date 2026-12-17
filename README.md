@@ -166,6 +166,10 @@ The link script replaces known Homebrew links and keeps custom skills.
 It also disables automatic vendor skill installation. If `terminal-browser setup` asks to install its skill, answer no.
 Restart the agent tools to load the new description. In Pi, `/reload` also works.
 
+In a devcontainer, the installer also sets the Terminal Browser render settings from `scripts/terminal-browser-devcontainer.json`.
+They make scrolling smooth when the browser runs on Linux with no GPU and reaches the Mac through Rex over ssh.
+The Mac keeps the defaults. To change a value, edit that file and run `scripts/apply-terminal-browser-settings.sh`.
+
 | Review | OpenCode | Pi |
 | --- | --- | --- |
 | Code | `/code-review [scope]` | `/prompt-workflow code-review [scope]` |

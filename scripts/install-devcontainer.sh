@@ -129,6 +129,10 @@ mise exec -- "$ROOT_DIR/scripts/apply-pi-settings.sh"
 # Not fatal: a missing status line must not stop the steps after it.
 mise exec -- "$ROOT_DIR/scripts/apply-claude-statusline.sh" ||
 	echo "dotfiles(devcontainer): WARN — Claude status line not applied"
+# The sandbox draws Terminal Browser with no GPU and sends it over ssh, so it needs its own
+# render settings for smooth scrolling (see the script). Not fatal: the defaults still work.
+mise exec -- "$ROOT_DIR/scripts/apply-terminal-browser-settings.sh" ||
+	echo "dotfiles(devcontainer): WARN — Terminal Browser render settings not applied"
 mise exec -- "$ROOT_DIR/scripts/sync-pi-packages.sh"
 mise exec -- bat cache --build 2>/dev/null || true
 
