@@ -45,7 +45,7 @@ fi
 #      generic across sandboxes. We merge both lists.
 # NOTE: `zsh` is intentionally NOT in OUR_SKIP — we replace the generated ~/.zshrc with
 # ours (self-contained: mise, zinit, beam cursor, zoxide). Conflicts are backed up below.
-OUR_SKIP="brew aerospace borders hammerspoon karabiner herdr-app scripts plans screenshots"
+OUR_SKIP="brew aerospace borders hammerspoon karabiner herdr-app scripts plans screenshots devcontainer"
 SKIP="$OUR_SKIP ${DOTFILES_SKIP_PACKAGES:-}"
 
 # The feature pre-generates shell files in $HOME; stow would abort on them. Since we own
@@ -98,6 +98,12 @@ done
 echo "dotfiles(devcontainer): stowed:$stowed"
 echo "dotfiles(devcontainer): skipped:$skipped"
 rm -f /tmp/stow-*.err 2>/dev/null || true
+
+# The packages that only a devcontainer gets (devcontainer/, see the script). Today that is
+# the Terminal Browser render settings: the sandbox draws the browser with no GPU and sends
+# it over ssh, so it needs its own values for smooth scrolling. Not fatal.
+"$ROOT_DIR/scripts/stow-devcontainer-packages.sh" ||
+	echo "dotfiles(devcontainer): WARN — devcontainer packages not stowed"
 
 ### Merge our mise toolchain via conf.d (NOT by stowing config.toml) ###
 # The `mise` package is in the denylist because the sandbox/feature owns

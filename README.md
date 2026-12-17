@@ -166,6 +166,12 @@ The link script replaces known Homebrew links and keeps custom skills.
 It also disables automatic vendor skill installation. If `terminal-browser setup` asks to install its skill, answer no.
 Restart the agent tools to load the new description. In Pi, `/reload` also works.
 
+Packages in `devcontainer/` are stowed only in a devcontainer. `install-mac.sh` gets nothing from that directory.
+`devcontainer/terminal-browser` holds the Terminal Browser settings for the sandbox.
+There the browser runs on Linux with no GPU and reaches the Mac through Rex over ssh, and `render.tiles` set to `on` makes scrolling smooth.
+The CLI writes `settings.json` through the link, so a setting you change in the browser shows as a change in this repository.
+The sandbox resets its checkout of this repository on every update, which removes a change that is not committed. Commit a setting here to keep it.
+
 | Review | OpenCode | Pi |
 | --- | --- | --- |
 | Code | `/code-review [scope]` | `/prompt-workflow code-review [scope]` |
