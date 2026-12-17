@@ -59,6 +59,21 @@ ln -s "$TMP_DIR/real-settings.json" "$link_dir/settings.json"
 [ "$(jq -r '."updates.check"' "$TMP_DIR/real-settings.json")" = "off" ] ||
 	fail "The file behind a settings symlink must keep its other keys"
 
+zero_dir="$TMP_DIR/zero"
+mkdir -p "$zero_dir"
+: >"$zero_dir/settings.json"
+"$apply" "$source_settings" "$zero_dir"
+[ "$(jq -r '."render.tiles"' "$zero_dir/settings.json")" = "on" ] ||
+	fail "An empty settings file must get the render settings"
+
+dangling_dir="$TMP_DIR/dangling"
+mkdir -p "$dangling_dir"
+ln -s "$TMP_DIR/not-there-yet.json" "$dangling_dir/settings.json"
+"$apply" "$source_settings" "$dangling_dir"
+[ -L "$dangling_dir/settings.json" ] || fail "A dangling settings symlink must stay a symlink"
+[ "$(jq -r '."render.tiles"' "$TMP_DIR/not-there-yet.json")" = "on" ] ||
+	fail "The file a dangling settings symlink points to must be created with the render settings"
+
 # The debug overlays draw on the page. They must never be part of the set.
 jq -e 'has("render.frameEvents") or has("render.transmitOutlines")' "$source_settings" >/dev/null &&
 	fail "The debug overlays must stay out of the repository settings"

@@ -15,6 +15,8 @@
 # WHY not stow: the sandbox and the CLI both write ~/.config/terminal-browser/settings.json
 # (`terminal-browser config set`). This script sets only the keys in the source file. Every
 # other key stays as it was.
+#
+# Linux only: it uses GNU `stat -c`.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,7 +37,8 @@ jq -e 'type == "object"' "$SOURCE_SETTINGS" >/dev/null || {
 	exit 1
 }
 
-if [ -f "$TARGET_SETTINGS" ]; then
+# An empty file is what a failed write can leave behind. Treat it like a missing file.
+if [ -s "$TARGET_SETTINGS" ]; then
 	jq -e 'type == "object"' "$TARGET_SETTINGS" >/dev/null || {
 		echo "apply-terminal-browser-settings: target settings must be a JSON object: $TARGET_SETTINGS" >&2
 		exit 1
