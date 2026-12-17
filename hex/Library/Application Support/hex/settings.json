@@ -113,6 +113,7 @@
     "app_model_switching": false,
     "appearance": false,
     "appearance_theme": "system",
+    "auto_languages": [],
     "backup_microphone": false,
     "backup_microphone_device": null,
     "benchmark_details": false,
@@ -150,6 +151,7 @@
     },
     "hide_meeting_menu_bar_timer": false,
     "hide_menu_bar_icon": false,
+    "hide_unanswered_invites": false,
     "history_actions": false,
     "history_stats": false,
     "history_stats_strip": false,
@@ -175,6 +177,7 @@
     "meeting_api_status": false,
     "meeting_audio_source": false,
     "meeting_audio_source_choice": "all",
+    "meeting_exclude_dictation": false,
     "meeting_import": false,
     "meeting_indicator_display": false,
     "meeting_lifecycle_events": false,
@@ -192,10 +195,15 @@
     "more_dictation_shortcuts": false,
     "mouse_shortcuts": false,
     "neutral_voice": false,
+    "new_settings_window": false,
+    "new_settings_window_agents_done": false,
+    "new_settings_window_icons": "all",
     "notch_indicator": false,
+    "only_my_languages": false,
     "opencode_in_wsl": false,
     "output_fixes": false,
     "parakeet_ultra": true,
+    "paste_dictation_audio": false,
     "paste_last_picker": false,
     "pause_menu": false,
     "picker_downloaded": false,
@@ -205,6 +213,7 @@
     "recent_dictations": false,
     "return_to_app": false,
     "rise_and_fall_sounds": false,
+    "screen_recording": false,
     "screen_vocabulary": false,
     "screenshot_auto_close": false,
     "screenshots": false,
@@ -231,7 +240,9 @@
     "tap_or_hold": false,
     "tech_words": false,
     "terminal_paste_shortcut": false,
+    "toggle_stop_immediately": false,
     "transcript_edits": false,
+    "translate": false,
     "typed_text": false,
     "unified_capture": false,
     "unload_idle": false,
@@ -243,6 +254,7 @@
     "voice_prompt": false,
     "voice_prompt_phrase": "rewrite this",
     "voice_remote": false,
+    "windows_proxy_sign_in": false,
     "yolo_mode": false,
     "yolo_mode_apps": []
   },
@@ -280,7 +292,10 @@
     "meeting-labs-settings",
     "yearly-stats-merge",
     "scrawl-capture-settings",
-    "scrawl-routing-settings"
+    "scrawl-routing-settings",
+    "sidebar-search-merge",
+    "screenshot-freeze-default",
+    "screen-recording-lab"
   ],
   "model_switch_hotkey": null,
   "model_switch_other": null,
@@ -308,10 +323,22 @@
   "release_microphone_while_idle": true,
   "screen_vocabulary": true,
   "screenshots": {
+    "area_hotkey": null,
+    "confirm_delete": false,
+    "copy_file": true,
+    "copy_only": false,
+    "cursor_info": false,
+    "destination": "none",
     "export_folder": null,
     "export_size": "original",
     "folder": null,
+    "format": "png",
     "frame_rate": 30,
+    "freeze_screen": true,
+    "hide_desktop_icons": false,
+    "history_days": 7,
+    "history_enabled": false,
+    "history_hotkey": null,
     "hotkey": {
       "keys": [
         {
@@ -328,9 +355,13 @@
         }
       ]
     },
+    "image_1x": false,
+    "jpeg_quality": 90,
     "max_resolution": "original",
     "quality": "high",
+    "quick_access": true,
     "record_codec": "h264",
+    "record_copy_file": false,
     "record_hotkey": {
       "keys": [
         {
@@ -349,8 +380,36 @@
     },
     "record_kind": "area",
     "record_microphone": "default",
+    "record_open_editor": false,
+    "record_quick_access": true,
+    "record_save_file": true,
     "record_system_audio": false,
-    "scale_to_1x": true
+    "save_file": true,
+    "scale_to_1x": true,
+    "screen_hotkey": null,
+    "stack_corner": "bottom_left",
+    "text_hotkey": {
+      "keys": [
+        {
+          "modifier": "shift",
+          "side": "any"
+        },
+        {
+          "modifier": "command",
+          "side": "any"
+        },
+        {
+          "code": 19,
+          "label": "2"
+        }
+      ]
+    },
+    "timer_seconds": 2,
+    "toolbar_position": "top",
+    "window_hotkey": null,
+    "window_padding": 0,
+    "window_shadow": false,
+    "window_wallpaper": false
   },
   "second_dictation_hotkey": null,
   "share_dictation_shortcut": false,
@@ -391,6 +450,9 @@
       "model": "qwen3_asr_1_7b"
     }
   ],
+  "translate_hotkey": null,
+  "translate_speak": true,
+  "translate_target": "ja",
   "typed_text_hotkey": null,
   "typing_wpm": 40,
   "ui_language": null,
