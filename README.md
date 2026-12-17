@@ -220,6 +220,12 @@ Installed Pi packages and what each one covers:
 | `@pi-unipi/notify` | Native macOS notifications (needs `terminal-notifier` from the Brewfile); config in `~/.unipi/config/notify/config.json` |
 | `@plannotator/pi-extension` | Browser-based review of plans, markdown and diffs with annotations sent back to the agent (`/plannotator-annotate`, `/plannotator-review`, `/plannotator-last`); the `plannotator` tool is enabled through the stowed `~/.plannotator/config.json` |
 | `agent-ste` | Enforces ASD-STE100 Simplified Technical English on file writes, commit messages and replies (hard rules block, soft rules warn); `ste_lint` tool, `/ste`, `/ste off`, `/ste strict`; optional per-rule config in a project `.ste.json` or `~/.config/ste/config.json` |
+| `vaultwire-memory` | Project memory shared with Claude Code and Codex; connect each repository one time with `npx -y vaultwire-memory enroll` |
+
+Claude Code and Codex use the same `vaultwire-memory` plugin. Claude Code declares it in
+`claude/.claude/settings.json`. Codex keeps machine state in its `config.toml`, so
+`scripts/sync-codex-plugins.sh` installs the plugin there. `install-mac.sh` and `fu` run that script. After each
+plugin update, open `/hooks` in Codex and trust the hooks.
 
 Plannotator is used only as a review surface, never in its plan mode, so it does not compete with the
 superpowers planning and execution skills. Repositories opt in through their `AGENTS.md`: after the

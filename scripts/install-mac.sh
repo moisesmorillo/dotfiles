@@ -129,6 +129,7 @@ bash "$ROOT_DIR/scripts/link-terminal-browser-skill.sh" || exit 1
 mise install
 mise exec -- "$ROOT_DIR/scripts/apply-pi-settings.sh"
 mise exec -- "$ROOT_DIR/scripts/sync-pi-packages.sh"
+mise exec -- "$ROOT_DIR/scripts/sync-codex-plugins.sh"
 mise exec -- bat cache --build
 
 ### Rex over SSH: link the rex binary into ~/.local/bin ###

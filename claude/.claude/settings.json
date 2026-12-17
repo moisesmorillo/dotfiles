@@ -1,30 +1,19 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "agentPushNotifEnabled": true,
-  "alwaysThinkingEnabled": false,
+  "syncClaudeAiSkills": false,
+  "env": {
+    "DISABLE_INSTALLATION_CHECKS": "true"
+  },
   "attribution": {
     "commit": "",
     "pr": ""
   },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": []
+  },
+  "model": "fable",
   "enableAllProjectMcpServers": true,
-  "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "ste@ctotheameron": true
-  },
-  "env": {
-    "DISABLE_INSTALLATION_CHECKS": "true"
-  },
-  "extraKnownMarketplaces": {
-    "ctotheameron": {
-      "source": {
-        "source": "github",
-        "repo": "ctotheameron/agent-ste"
-      }
-    }
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -38,20 +27,38 @@
       }
     ]
   },
-  "includeCoAuthoredBy": false,
-  "model": "opus",
-  "outputStyle": "Explanatory",
-  "permissions": {
-    "allow": []
-  },
-  "plansDirectory": "./plans",
-  "skipDangerousModePermissionPrompt": true,
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline.sh"
   },
-  "syncClaudeAiSkills": false,
-  "teammateMode": "in-process",
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "ste@ctotheameron": true,
+    "vaultwire-memory@vaultwire": true
+  },
+  "extraKnownMarketplaces": {
+    "ctotheameron": {
+      "source": {
+        "source": "github",
+        "repo": "ctotheameron/agent-ste"
+      }
+    },
+    "vaultwire": {
+      "source": {
+        "source": "github",
+        "repo": "moisesmorillo/vaultwire"
+      }
+    }
+  },
+  "outputStyle": "Explanatory",
+  "alwaysThinkingEnabled": false,
+  "plansDirectory": "./plans",
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
   "theme": "dark-ansi",
-  "tui": "fullscreen"
+  "teammateMode": "in-process",
+  "agentPushNotifEnabled": true
 }
