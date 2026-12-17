@@ -50,9 +50,9 @@ jq -e '
 ' "$user_settings" >/dev/null || fail "managed settings must merge while preserving local keys"
 
 # Keep reasoning levels and auxiliary routes when the main model routes change.
-# Sol medium won the 2026-12-08 and 2026-12-11 evaluations. Astra 6.3 replaces 6.2 for manual use.
+# Use Astra 6.3 for interactive sessions and keep Sol for subagents.
 jq -e '
-  .defaultModel == "gpt-6.2-sol" and
+  .defaultModel == "gpt-6.3-astra" and
   .defaultProvider == "openai" and
   .defaultThinkingLevel == "medium" and
   .modelThinkingLevels["openai/gpt-6.3-astra"] == "medium" and
@@ -64,7 +64,7 @@ jq -e '
   .subagents.agentOverrides.worker.thinking == "medium" and
   all(.subagents.agentOverrides | .reviewer, .oracle, .["code-review"], .["design-review"];
     .thinking == "high")
-' "$ROOT_DIR/pi/.pi/agent/settings.json" >/dev/null || fail "Pi must use Sol medium for the session and subagents"
+' "$ROOT_DIR/pi/.pi/agent/settings.json" >/dev/null || fail "Pi must use Astra medium for the session and Sol medium for subagents"
 
 jq -e '
   .default_agent == "plan" and
@@ -107,11 +107,11 @@ mkdir -p "$(dirname "$extension_target")"
 printf '{"desiredActive":false,"customLocal":"keep","supportedModels":["stale/model"]}\n' >"$extension_target"
 "$ROOT_DIR/scripts/apply-pi-settings.sh" "$ROOT_DIR/pi/.pi/agent/settings.json" "$user_settings"
 jq -e '
-  .defaultModel == "gpt-6.2-sol" and .defaultThinkingLevel == "medium" and
+  .defaultModel == "gpt-6.3-astra" and .defaultThinkingLevel == "medium" and
   .modelThinkingLevels["openai/gpt-6.3-astra"] == "medium" and
   .subagents.defaultModel == "openai/gpt-6.2-sol" and
   .customTool.enabled == true and .lastChangelogVersion == "local-runtime-state"
-' "$user_settings" >/dev/null || fail "Settings sync must copy the Sol routes and the Astra 6.3 level and keep local keys"
+' "$user_settings" >/dev/null || fail "Settings sync must copy the Astra default and Sol subagent route and keep local keys"
 jq -e '
   .persistState == true and .desiredActive == true and .customLocal == "keep" and
   (.supportedModels == input.supportedModels)

@@ -1,5 +1,5 @@
 {
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gpt-6.3-astra",
   "defaultProvider": "openai",
   "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
