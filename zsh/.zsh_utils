@@ -54,6 +54,8 @@ fu() {
 
 	stow_dotfiles
 	pi_sync
+	log_info "*** Syncing Codex plugins ***"
+	"$HOME/workspace/moisesmorillo/dotfiles/scripts/sync-codex-plugins.sh"
 	zsh_reload
 }
 
