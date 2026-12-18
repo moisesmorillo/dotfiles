@@ -45,13 +45,15 @@ REX_BIN="${REX_BIN:-rex}"
 # --autostart=false: only ask. Without it, rex would start a server to answer itself.
 if command -v "$REX_BIN" >/dev/null 2>&1 && "$REX_BIN" --autostart=false server status >/dev/null 2>&1; then
 	# Rex gives the foreground program of each pane and its folder. This pane is not counted.
+	# The folder is the repository or a folder in it: /x/repo does not match /x/repo-other.
 	live=0
 	for session in $("$REX_BIN" ls -q --short=false 2>/dev/null); do
 		for block in $("$REX_BIN" block ls -s "$session" --json 2>/dev/null | jq -r '.blocks[]?.block_id'); do
 			[ "$block" != "${REX_BLOCK:-}" ] || continue
 			if "$REX_BIN" block call -b "$block" process 2>/dev/null |
 				jq -e --arg repo "$REPO" \
-					'.foreground.name == "pi" and ((.foreground.cwd // "") | startswith($repo))' >/dev/null 2>&1; then
+					'.foreground.name == "pi" and ((.foreground.cwd // "") as $cwd
+						| $cwd == $repo or ($cwd | startswith($repo + "/")))' >/dev/null 2>&1; then
 				live=$((live + 1))
 			fi
 		done

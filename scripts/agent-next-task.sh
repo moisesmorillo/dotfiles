@@ -3,7 +3,8 @@
 # Rex: starts pi in a window pi-<gate> and sends the kickoff line. Inside a Rex pane the
 # window goes to the caller's session. Elsewhere it goes to a session named pi.
 # Checked against a live Rex server: the window, and that Rex reports pi in it. Not checked:
-# a pi that shows a start screen and takes the first key for itself.
+# a pi that shows a start screen and takes the first key for itself, and whether a new
+# session takes the focus (rex new has no option for that).
 # Set SKIP_PRECHECK=1 when a caller already ran the precheck.
 set -euo pipefail
 
@@ -27,6 +28,8 @@ if ! command -v "$REX_BIN" >/dev/null 2>&1 || ! "$REX_BIN" --autostart=false ser
 fi
 
 name="pi-$GATE"
+# A rex command that fails ends the script. Say which script it was.
+trap 'echo "agent-next-task: could not start pi in Rex" >&2' ERR
 if [ -n "${REX_BLOCK:-}" ]; then
 	# shellcheck disable=SC2086
 	out="$("$REX_BIN" window new "$name" -c "$REPO" --interactive --focus=false --json -- $PI_COMMAND)"
@@ -43,6 +46,7 @@ else
 		block="$(jq -r '.initial_windows[0].block_ids[0] // empty' <<<"$out")"
 	fi
 fi
+trap - ERR
 [ -n "$block" ] || {
 	echo "agent-next-task: rex returned no block: $out" >&2
 	exit 1
