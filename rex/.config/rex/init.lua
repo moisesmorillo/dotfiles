@@ -13,10 +13,11 @@ local TERMINAL = "com.superlogical.terminal"
 local MISE = '"$HOME/.local/bin/mise"'
 
 -- Prefix for the tmux-style bindings. It works on every client:
---   Mac:    tap Caps Lock (Karabiner sends ctrl+space; hold stays Hyper for AeroSpace).
---   iPhone: a ctrl+space key in the Key Bar (Settings > Keyboard > Shortcut Groups).
---   iPad:   ctrl+space on the hardware keyboard.
-local PREFIX = "ctrl+space"
+--   Mac:    tap Caps Lock (Karabiner sends ctrl+b; hold stays Hyper for AeroSpace).
+--   iPhone: a ctrl+b key in the Key Bar (Settings > Keyboard > Shortcut Groups).
+--   iPad:   ctrl+b on the hardware keyboard (Caps Lock can be set to Control in iPadOS).
+-- It is not ctrl+space: macOS and iPadOS both use that key to change the input source.
+local PREFIX = "ctrl+b"
 
 local function prefixed(key, action, args)
 	rex.bind(PREFIX .. ">" .. key, action, args)
@@ -81,36 +82,110 @@ rex.bind("cmd+shift+r", "client.config.reload")
 -- Direct key for lazygit, without the prefix.
 rex.bind("cmd+alt+g", "lazygit_float")
 
--- Panes: focus (h j k l), resize (shift+h j k l), split, zoom, close.
-prefixed("h", "pane.focus.left")
-prefixed("j", "pane.focus.down")
-prefixed("k", "pane.focus.up")
-prefixed("l", "pane.focus.right")
-prefixed("shift+h", "pane.resize", { direction = "left" })
-prefixed("shift+j", "pane.resize", { direction = "down" })
-prefixed("shift+k", "pane.resize", { direction = "up" })
-prefixed("shift+l", "pane.resize", { direction = "right" })
-prefixed("-", "pane.split.down")
-prefixed("shift+\\", "pane.split.right") -- | on a US layout
+-- The bindings after the prefix are the tmux defaults. Rex matches the unshifted key, so
+-- a symbol is written as shift plus its key on a US layout.
+
+-- Panes: split (% and "), focus (arrows, o), resize (alt+arrows), zoom, close.
+-- Resize is not on ctrl+arrows, the other tmux default: macOS uses them for Mission Control.
+prefixed("shift+5", "pane.split.right") -- %
+prefixed("shift+'", "pane.split.down") -- "
+for _, direction in ipairs({ "left", "down", "up", "right" }) do
+	prefixed(direction, "pane.focus." .. direction)
+	prefixed("alt+" .. direction, "pane.resize", { direction = direction })
+end
+prefixed("o", "pane.focus_next")
 prefixed("z", "pane.zoom")
 prefixed("x", "pane.close")
 
--- Tabs: new, next, previous, go to 1-9.
+-- Tabs: new, next, previous, go to 1-9, rename (,), close (&).
 prefixed("c", "client.tab.new")
 prefixed("n", "client.tab.next")
 prefixed("p", "client.tab.previous")
 for i = 1, 9 do
 	prefixed(tostring(i), "client.tab.goto", { index = i })
 end
+prefixed(",", "client.tab.rename")
+prefixed("shift+7", "client.tab.close") -- &
 
--- Sessions.
-prefixed("w", "session.switch")
+-- Sessions: switch, rename ($), previous and next (( and )). tmux has no key for a new
+-- session, so shift+s stays.
+prefixed("s", "session.switch")
+prefixed("shift+4", "session.rename") -- $
+prefixed("shift+9", "session.previous") -- (
+prefixed("shift+0", "session.next") -- )
 prefixed("shift+s", "session.new")
 
+-- Browser in a pane on the right of the focused pane, with the link from the clipboard.
+-- The pane cannot read the clipboard: Rex does not answer an OSC 52 query, and the pane
+-- can run on another machine. So the pane waits for a paste and the client pastes into it.
+-- The paste can come before the pane asks for bracketed paste, so the script reads both
+-- forms: with the markers ESC[200~ and ESC[201~, and without them.
+-- Only an http or https link opens a page. Other text can be a secret, and the browser
+-- must not get it. The script runs on bash 3.2 (macOS), so each timeout is a whole number.
+local BROWSER_SCRIPT = [=[
+esc=$(printf '\033')
+url=
+if IFS= read -rs -t 3 -n 1 first; then
+	if [ "$first" = "$esc" ]; then
+		IFS= read -rs -t 3 -d '~' _
+		IFS= read -rs -t 3 -d "$esc" url
+		IFS= read -rs -t 1 -n 5 _
+	else
+		url=$first
+		while IFS= read -rs -t 1 -n 1 char && [ -n "$char" ]; do
+			url=$url$char
+		done
+	fi
+fi
+printf '\033[?2004l'
+stty echo 2>/dev/null
+case "$url" in
+	*[[:space:]]*) exec terminal-browser open ;;
+	http://* | https://*) exec terminal-browser open "$url" ;;
+	*) exec terminal-browser open ;;
+esac
+]=]
+
+-- Ask for bracketed paste and stop the echo before the login shell starts. The login shell
+-- is slow, and it is necessary because terminal-browser is in ~/.local/bin.
+local BROWSER_START = "stty -echo 2>/dev/null; printf '\\033[?2004h'; exec /bin/bash -lc \"$1\""
+
+rex.action({
+	name = "browser_right",
+	title = "Browser on the right (clipboard link)",
+	category = "Tools",
+	keywords = "browser web url clipboard terminal-browser",
+	run = function(ctx)
+		local _, err = rex.call("session.new_split", {
+			session_id = ctx.session_id,
+			anchor_id = ctx.block_id,
+			window_id = not ctx.block_id and info.caller_window(ctx) or nil,
+			direction = "horizontal",
+			side = "after",
+			focus = true,
+			layout = rex.layout.block({
+				flavor = TERMINAL .. ".shell",
+				label = "Browser",
+				options = {
+					command = { "/bin/sh", "-c", BROWSER_START, "sh", BROWSER_SCRIPT },
+					cwd = focused_cwd(),
+				},
+			}),
+		})
+		if err then
+			rex.log("error", "browser_right: " .. tostring(err) .. " (session " .. tostring(ctx.session_id) .. ")")
+			return
+		end
+		-- Queued client actions run after this function returns, when the new pane has focus.
+		rex.client.queue("pane.paste")
+	end,
+})
+
 -- Tools.
+prefixed("b", "browser_right")
 prefixed("g", "lazygit_float")
 prefixed("[", "pane.copy_mode.enter") -- Mac only
 prefixed("r", "client.config.reload") -- Mac only
 
--- Press the prefix twice to send one ctrl+space to the program (Neovim completion menu).
+-- Press the prefix twice to send one ctrl+b to the program (page up in less and Vim).
 prefixed(PREFIX, "pane.send_key", { key = PREFIX })

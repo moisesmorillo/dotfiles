@@ -7,7 +7,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Caps Lock behavior: Hyper on hold, Ctrl+Space (Rex prefix) on tap",
+                        "description": "Caps Lock behavior: Hyper on hold, Ctrl+B (Rex prefix) on tap",
                         "manipulators": [
                             {
                                 "from": {
@@ -31,7 +31,7 @@
                                 "type": "basic",
                                 "to_if_alone": [
                                     {
-                                        "key_code": "spacebar",
+                                        "key_code": "b",
                                         "modifiers": [
                                             "left_control"
                                         ]
