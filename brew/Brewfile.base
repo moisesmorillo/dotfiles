@@ -48,7 +48,6 @@ tap "ampcode/tap"
 brew "ampcode/tap/ampcode", trusted: true
 tap "saffsanity/sill"
 cask "rustdesk"
-cask "herdr-app"
 cask "tinycast"
 cask "openusage"
 cask "terminal-browser"
