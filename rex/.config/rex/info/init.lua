@@ -3,7 +3,7 @@
 --
 -- Use it from init.lua:
 --   package.path = os.getenv("HOME") .. "/.config/rex/?/init.lua;" .. package.path
---   require("info").setup({ keys = { "ctrl+space>i", "cmd+alt+i" } })
+--   require("info").setup({ keys = { "ctrl+b>i", "cmd+alt+i" } })
 --
 -- Options:
 --   keys    The keys or key sequences that open the pane. Leave it out to add no binding.
