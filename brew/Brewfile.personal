@@ -1,12 +1,8 @@
-cask "anythingllm"
 cask "iina"
 cask "lm-studio"
-cask "proton-drive"
 cask "proton-mail"
 cask "proton-pass"
 cask "tailscale-app"
 cask "telegram"
 cask "transmission"
 cask "whatsapp"
-tap "aboudjem/tap"
-cask "aboudjem/tap/sleepless", trusted: true
