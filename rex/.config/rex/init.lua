@@ -85,12 +85,13 @@ rex.bind("cmd+alt+g", "lazygit_float")
 -- The bindings after the prefix are the tmux defaults. Rex matches the unshifted key, so
 -- a symbol is written as shift plus its key on a US layout.
 
--- Panes: split (% and "), focus (arrows, o), resize (ctrl+arrows), zoom, close.
+-- Panes: split (% and "), focus (arrows, o), resize (alt+arrows), zoom, close.
+-- Resize is not on ctrl+arrows, the other tmux default: macOS uses them for Mission Control.
 prefixed("shift+5", "pane.split.right") -- %
 prefixed("shift+'", "pane.split.down") -- "
 for _, direction in ipairs({ "left", "down", "up", "right" }) do
 	prefixed(direction, "pane.focus." .. direction)
-	prefixed("ctrl+" .. direction, "pane.resize", { direction = direction })
+	prefixed("alt+" .. direction, "pane.resize", { direction = direction })
 end
 prefixed("o", "pane.focus_next")
 prefixed("z", "pane.zoom")
@@ -116,21 +117,38 @@ prefixed("shift+s", "session.new")
 
 -- Browser in a pane on the right of the focused pane, with the link from the clipboard.
 -- The pane cannot read the clipboard: Rex does not answer an OSC 52 query, and the pane
--- can run on another machine. So the pane waits for a bracketed paste and the client
--- pastes into it. Text that is not one word (a link has no spaces) opens no page.
+-- can run on another machine. So the pane waits for a paste and the client pastes into it.
+-- The paste can come before the pane asks for bracketed paste, so the script reads both
+-- forms: with the markers ESC[200~ and ESC[201~, and without them.
+-- Only an http or https link opens a page. Other text can be a secret, and the browser
+-- must not get it. The script runs on bash 3.2 (macOS), so each timeout is a whole number.
 local BROWSER_SCRIPT = [=[
-printf '\033[?2004h'
+esc=$(printf '\033')
 url=
-if IFS= read -rs -t 3 -d '~' _; then
-	IFS= read -rs -t 3 -d "$(printf '\033')" url
-	IFS= read -rs -t 1 -n 5 _
+if IFS= read -rs -t 3 -n 1 first; then
+	if [ "$first" = "$esc" ]; then
+		IFS= read -rs -t 3 -d '~' _
+		IFS= read -rs -t 3 -d "$esc" url
+		IFS= read -rs -t 1 -n 5 _
+	else
+		url=$first
+		while IFS= read -rs -t 1 -n 1 char && [ -n "$char" ]; do
+			url=$url$char
+		done
+	fi
 fi
 printf '\033[?2004l'
+stty echo 2>/dev/null
 case "$url" in
-	*[[:space:]]* | "") exec terminal-browser open ;;
-	*) exec terminal-browser open "$url" ;;
+	*[[:space:]]*) exec terminal-browser open ;;
+	http://* | https://*) exec terminal-browser open "$url" ;;
+	*) exec terminal-browser open ;;
 esac
 ]=]
+
+-- Ask for bracketed paste and stop the echo before the login shell starts. The login shell
+-- is slow, and it is necessary because terminal-browser is in ~/.local/bin.
+local BROWSER_START = "stty -echo 2>/dev/null; printf '\\033[?2004h'; exec /bin/bash -lc \"$1\""
 
 rex.action({
 	name = "browser_right",
@@ -148,8 +166,10 @@ rex.action({
 			layout = rex.layout.block({
 				flavor = TERMINAL .. ".shell",
 				label = "Browser",
-				-- A login shell, because terminal-browser is in ~/.local/bin.
-				options = { command = { "/bin/bash", "-lc", BROWSER_SCRIPT }, cwd = focused_cwd() },
+				options = {
+					command = { "/bin/sh", "-c", BROWSER_START, "sh", BROWSER_SCRIPT },
+					cwd = focused_cwd(),
+				},
 			}),
 		})
 		if err then
@@ -167,5 +187,5 @@ prefixed("g", "lazygit_float")
 prefixed("[", "pane.copy_mode.enter") -- Mac only
 prefixed("r", "client.config.reload") -- Mac only
 
--- Press the prefix twice to send one ctrl+b to the program.
+-- Press the prefix twice to send one ctrl+b to the program (page up in less and Vim).
 prefixed(PREFIX, "pane.send_key", { key = PREFIX })
