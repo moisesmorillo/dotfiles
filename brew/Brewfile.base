@@ -27,7 +27,6 @@ brew "felixkratz/formulae/borders", trusted: true
 cask "nikitabobko/tap/aerospace"
 cask "claude"
 cask "font-jetbrains-mono-nerd-font"
-cask "jordanbaird-ice"
 cask "karabiner-elements"
 cask "obsidian"
 cask "protonvpn"
