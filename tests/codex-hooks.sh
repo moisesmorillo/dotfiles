@@ -29,6 +29,10 @@ fi
 herdr_command="$(jq -r '.hooks.SessionStart[].hooks[].command | select(test("herdr-agent-state"))' "$hooks")"
 home="$TMP_DIR/home"
 mkdir -p "$home/.codex"
+# On a computer where herdr is not installed the script is absent. The hook must do nothing
+# and succeed, or Codex reports a failed hook at every session start.
+HOME="$home" sh -c "$herdr_command" 2>"$TMP_DIR/stderr" || fail "The herdr hook must succeed when herdr is not installed"
+[ ! -s "$TMP_DIR/stderr" ] || fail "The herdr hook must print nothing when herdr is not installed"
 printf '#!/bin/sh\nprintf "%%s" "$1" >"%s"\n' "$TMP_DIR/ran" >"$home/.codex/herdr-agent-state.sh"
 HOME="$home" sh -c "$herdr_command"
 [ "$(<"$TMP_DIR/ran")" = "session" ] || fail "The herdr hook must run the script in \$HOME/.codex"
