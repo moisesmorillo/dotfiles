@@ -150,6 +150,23 @@ esac
 -- is slow, and it is necessary because terminal-browser is in ~/.local/bin.
 local BROWSER_START = "stty -echo 2>/dev/null; printf '\\033[?2004h'; exec /bin/bash -lc \"$1\""
 
+-- Wait for some seconds. rex.sleep is not in every Rex server (the server in Rex for Mac
+-- 1.0.1 has none), so the sleep program is the fallback. If both fail, there is no wait.
+local function pause(seconds)
+	if type(rex.sleep) == "function" then
+		rex.sleep(seconds)
+		return
+	end
+	local ok, err = pcall(rex.exec, { "sleep", tostring(seconds) })
+	if not ok then
+		rex.log("error", "pause: no wait, the sleep program did not start: " .. tostring(err))
+	end
+end
+
+-- Seconds that browser_right waits before the paste. Increase it if the link goes to the
+-- pane that had focus before, which can occur on a slow connection.
+local PASTE_DELAY = 0.4
+
 rex.action({
 	name = "browser_right",
 	title = "Browser on the right (clipboard link)",
@@ -176,7 +193,11 @@ rex.action({
 			rex.log("error", "browser_right: " .. tostring(err) .. " (session " .. tostring(ctx.session_id) .. ")")
 			return
 		end
-		-- Queued client actions run after this function returns, when the new pane has focus.
+		-- pane.paste goes to the pane that the client has in focus, and it takes no target.
+		-- Queued client actions run after this function returns. Wait first, so the client
+		-- learns of the new pane and its focus. Without the wait, the paste went to the
+		-- pane that had focus before.
+		pause(PASTE_DELAY)
 		rex.client.queue("pane.paste")
 	end,
 })
