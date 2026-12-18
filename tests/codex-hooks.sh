@@ -49,6 +49,31 @@ ln -s "$hooks" "$home/.codex/hooks.json"
 "$backup" "$ROOT_DIR/codex" "$home"
 [ -L "$home/.codex/hooks.json" ] || fail "A link must stay"
 
+# The whole path with real Stow: a plain file becomes a link, and ~/.codex stays real.
+if command -v stow >/dev/null 2>&1; then
+	stow_home="$TMP_DIR/stow-home"
+	mkdir -p "$stow_home/.codex"
+	printf '{"hooks": {}}\n' >"$stow_home/.codex/hooks.json"
+	printf 'secret\n' >"$stow_home/.codex/auth.json"
+	"$backup" "$ROOT_DIR/codex" "$stow_home"
+	stow -R -d "$ROOT_DIR" -t "$stow_home" codex
+	[ "$stow_home/.codex/hooks.json" -ef "$hooks" ] || fail "hooks.json must link to the package file"
+	[ ! -L "$stow_home/.codex" ] || fail "~/.codex must stay a real directory"
+	[ -f "$stow_home/.codex/auth.json" ] && [ ! -L "$stow_home/.codex/auth.json" ] ||
+		fail "Codex state next to the link must stay"
+
+	# Without ~/.codex, Stow links the whole directory into the repository. This is why
+	# install-devcontainer.sh must create it first.
+	fold_home="$TMP_DIR/fold-home"
+	mkdir -p "$fold_home"
+	stow -d "$ROOT_DIR" -t "$fold_home" codex
+	[ -L "$fold_home/.codex" ] || fail "This test expects Stow to fold a missing ~/.codex"
+	grep -q 'mkdir -p "$HOME/.codex"' "$ROOT_DIR/scripts/install-devcontainer.sh" ||
+		fail "install-devcontainer.sh must create ~/.codex before it stows codex"
+else
+	echo "SKIP: stow is not installed, the link is not checked"
+fi
+
 # A missing package directory is not an error.
 "$backup" "$TMP_DIR/missing" "$home" || fail "A missing package directory must not fail"
 

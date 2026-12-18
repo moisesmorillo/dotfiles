@@ -90,8 +90,10 @@ for pkg in $candidates; do
 	# The codex package holds the same hooks with no absolute home path, so move the plain
 	# file aside and let stow link ours. Without this, stow skips the package as a conflict.
 	# It is here, after the skip list, so a skipped package keeps its plain file.
-	# ~/.codex holds Codex state. It must be a real directory, so stow links only the file.
+	# After the link exists, a tool that rewrites hooks.json writes into this repository.
 	if [ "$pkg" = "codex" ]; then
+		# ~/.codex holds Codex state and credentials. It must be a real directory, so that
+		# stow links only the file and does not fold the directory into this repository.
 		mkdir -p "$HOME/.codex"
 		"$ROOT_DIR/scripts/backup-stow-conflicts.sh" "$ROOT_DIR/codex" ||
 			echo "dotfiles(devcontainer): WARN — could not move the Codex hooks file aside"
