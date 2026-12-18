@@ -86,6 +86,18 @@ skipped=""
 for pkg in $candidates; do
 	[ -d "$ROOT_DIR/$pkg" ] || continue
 	case " $SKIP " in *" $pkg "*) skipped="$skipped $pkg"; continue ;; esac
+	# The sandbox tools (`rex skill setup`, herdr) write ~/.codex/hooks.json as a plain file.
+	# The codex package holds the same hooks with no absolute home path, so move the plain
+	# file aside and let stow link ours. Without this, stow skips the package as a conflict.
+	# It is here, after the skip list, so a skipped package keeps its plain file.
+	# After the link exists, a tool that rewrites hooks.json writes into this repository.
+	if [ "$pkg" = "codex" ]; then
+		# ~/.codex holds Codex state and credentials. It must be a real directory, so that
+		# stow links only the file and does not fold the directory into this repository.
+		mkdir -p "$HOME/.codex"
+		"$ROOT_DIR/scripts/backup-stow-conflicts.sh" "$ROOT_DIR/codex" ||
+			echo "dotfiles(devcontainer): WARN — could not move the Codex hooks file aside"
+	fi
 	# Stow this one package; on conflict, skip it (don't abort the whole run).
 	if stow -R -t "$HOME" "$pkg" 2>"/tmp/stow-$pkg.err"; then
 		stowed="$stowed $pkg"
