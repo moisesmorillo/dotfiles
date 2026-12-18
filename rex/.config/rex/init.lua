@@ -176,7 +176,11 @@ rex.action({
 			rex.log("error", "browser_right: " .. tostring(err) .. " (session " .. tostring(ctx.session_id) .. ")")
 			return
 		end
-		-- Queued client actions run after this function returns, when the new pane has focus.
+		-- pane.paste goes to the pane that the client has in focus, and it takes no target.
+		-- Queued client actions run after this function returns. Wait first, so the client
+		-- learns of the new pane and its focus. Without the wait, the paste went to the
+		-- pane that had focus before.
+		rex.sleep(0.4)
 		rex.client.queue("pane.paste")
 	end,
 })
