@@ -41,14 +41,25 @@ if [ "$open_prs" -gt 0 ]; then
 	exit 4
 fi
 
-if command -v "${HC_BIN:-hc}" >/dev/null 2>&1; then
-	# Each entry of `hc ls --json` has the agent that reports in it and its folder.
-	live="$("${HC_BIN:-hc}" ls --json 2>/dev/null \
-		| jq -r --arg repo "$REPO" --arg self "${HC_TERMINAL_ID:-}" '
-			[.terminals[]? | select(.agent == "pi" and .address != $self and ((.cwd // "") | startswith($repo)))]
-			| length' 2>/dev/null || echo 0)"
-	if [ "${live:-0}" -gt 0 ]; then
-		echo "precheck: $live live pi agent(s) in herdr-core"
+REX_BIN="${REX_BIN:-rex}"
+# --autostart=false: only ask. Without it, rex would start a server to answer itself.
+if command -v "$REX_BIN" >/dev/null 2>&1 && "$REX_BIN" --autostart=false server status >/dev/null 2>&1; then
+	# Rex gives the foreground program of each pane and its folder. This pane is not counted.
+	# The folder is the repository or a folder in it: /x/repo does not match /x/repo-other.
+	live=0
+	for session in $("$REX_BIN" ls -q --short=false 2>/dev/null); do
+		for block in $("$REX_BIN" block ls -s "$session" --json 2>/dev/null | jq -r '.blocks[]?.block_id'); do
+			[ "$block" != "${REX_BLOCK:-}" ] || continue
+			if "$REX_BIN" block call -b "$block" process 2>/dev/null |
+				jq -e --arg repo "$REPO" \
+					'.foreground.name == "pi" and ((.foreground.cwd // "") as $cwd
+						| $cwd == $repo or ($cwd | startswith($repo + "/")))' >/dev/null 2>&1; then
+				live=$((live + 1))
+			fi
+		done
+	done
+	if [ "$live" -gt 0 ]; then
+		echo "precheck: $live live pi agent(s) in Rex"
 		exit 6
 	fi
 fi

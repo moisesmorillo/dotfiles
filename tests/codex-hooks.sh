@@ -25,38 +25,16 @@ if grep -qE '/Users/|/home/' <<<"$commands"; then
 	fail "A hook command must not hold an absolute home path"
 fi
 
-# Codex runs a hook command through a shell, so $HOME names the right directory.
-herdr_command="$(jq -r '.hooks.SessionStart[].hooks[].command | select(test("herdr-agent-state"))' "$hooks")"
 home="$TMP_DIR/home"
 mkdir -p "$home/.codex"
-# Codex uses the shell of the user, so check each shell that is installed.
-for shell in sh bash zsh; do
-	command -v "$shell" >/dev/null 2>&1 || continue
-	rm -f "$home/.codex/herdr-agent-state.sh" "$TMP_DIR/ran"
-
-	# On a computer where herdr is not installed the script is absent. The hook must do
-	# nothing and succeed, or Codex reports a failed hook at every session start.
-	HOME="$home" "$shell" -c "$herdr_command" 2>"$TMP_DIR/stderr" ||
-		fail "$shell: the herdr hook must succeed when herdr is not installed"
-	[ ! -s "$TMP_DIR/stderr" ] || fail "$shell: the herdr hook must print nothing when herdr is not installed"
-
-	# The script has no execute bit: the hook runs it with bash.
-	printf '#!/bin/sh\nprintf "%%s" "$1" >"%s"\n' "$TMP_DIR/ran" >"$home/.codex/herdr-agent-state.sh"
-	HOME="$home" "$shell" -c "$herdr_command"
-	[ "$(<"$TMP_DIR/ran")" = "session" ] || fail "$shell: the herdr hook must run the script in \$HOME/.codex"
-
-	# A script that fails does not make the hook fail. This is the cost of "|| true".
-	printf 'exit 3\n' >"$home/.codex/herdr-agent-state.sh"
-	HOME="$home" "$shell" -c "$herdr_command" || fail "$shell: a failed herdr script must not fail the hook"
-done
-printf '#!/bin/sh\n' >"$home/.codex/herdr-agent-state.sh"
+printf 'state\n' >"$home/.codex/config.toml"
 
 # A plain file is moved aside once. Other files stay.
 printf '{"hooks": {}}\n' >"$home/.codex/hooks.json"
 "$backup" "$ROOT_DIR/codex" "$home"
 [ ! -e "$home/.codex/hooks.json" ] || fail "A plain hooks.json must be moved aside"
 [ "$(<"$home/.codex/hooks.json.pre-dotfiles")" = '{"hooks": {}}' ] || fail "The plain hooks.json must be backed up"
-[ -f "$home/.codex/herdr-agent-state.sh" ] || fail "Files that are not in the package must stay"
+[ -f "$home/.codex/config.toml" ] || fail "Files that are not in the package must stay"
 
 printf '{"hooks": {"again": []}}\n' >"$home/.codex/hooks.json"
 "$backup" "$ROOT_DIR/codex/" "$home"

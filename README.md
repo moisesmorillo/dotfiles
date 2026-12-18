@@ -121,20 +121,6 @@ My personal dotfiles for macOS and GitHub Codespaces environments.
 - `profile` is the local display name of the Chrome profile. Set that name to `Work` in
   `chrome://settings/manageProfile`
 
-### 🧭 Herdr
-
-- **herdr-app** is the desktop window for terminals and coding agents (`cask "herdr-app"` in
-  `brew/Brewfile.base`). Stow links `settings.json` and the rose-pine theme from the `herdr-app` package.
-- **herdr-core** (`hc`) runs the terminals. The cask does not include it, so `scripts/install-mac.sh` installs
-  the pinned version with upstream's installer. A remote machine that runs its own hc needs the same version.
-- **Tab names.** The shipped tab bar shows a tab's number (`1`, `2`) until you name it. The `auto-tabs` mod
-  (from [jenthous/herdr-app-auto-tab-titles](https://github.com/jenthous/herdr-app-auto-tab-titles), MIT)
-  shows the live terminal title instead, for example Claude Code's session title. A name you give a tab
-  always wins. The layout `main-auto` is a copy of the shipped `main` that uses it. On a new Mac, press
-  `ctrl-shift-l` once to select `main-auto`: the app keeps the active layout in its own state, not here.
-- No plugins and no agent hooks: Claude Code and pi report their status over OSC 7501. Legacy herdr 0.9.x
-  (the TUI) and its plugins are gone.
-
 ### 🤖 AI Tools
 
 - **Claude CLI** - Claude AI integration
@@ -200,7 +186,7 @@ managed settings, so a child session runs fast when its parent does. The `pi` sh
 interactive runs with `--fast` and leaves package, update, config, auth and mcp subcommands unchanged. Set
 `PI_FAST_DEFAULT=0` for one run without the flag.
 
-Two more scripts start pi sessions from Backlog.md: `scripts/backlog-next-task-precheck.sh <repo> <gate>` exits 0 only when the next ready subtask of a gate task can start (no subtask in progress, no open feature pull request, no live pi session). `scripts/agent-next-task.sh <repo> <gate>` runs the precheck and starts pi with a one-line kickoff in Herdr.
+Two more scripts start pi sessions from Backlog.md: `scripts/backlog-next-task-precheck.sh <repo> <gate>` exits 0 only when the next ready subtask of a gate task can start (no subtask in progress, no open feature pull request, no live pi session). `scripts/agent-next-task.sh <repo> <gate>` runs the precheck and starts pi with a one-line kickoff in a Rex window.
 
 The Pi routing defaults are in `pi/.pi/agent/settings.json`. The session uses `openai/gpt-6.2-sol` at `medium`.
 Subagents use `openai/gpt-6.2-sol` at `medium` unless an agent overrides the model or reasoning level.

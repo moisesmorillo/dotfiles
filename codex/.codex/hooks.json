@@ -4,15 +4,6 @@
       {
         "hooks": [
           {
-            "command": "[ -f \"$HOME/.codex/herdr-agent-state.sh\" ] && bash \"$HOME/.codex/herdr-agent-state.sh\" session || true",
-            "timeout": 10,
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
             "type": "command",
             "command": "/bin/sh -c 'rex __internal session-start --agent codex --feature-session-naming=false 2>/dev/null || true'",
             "timeout": 5

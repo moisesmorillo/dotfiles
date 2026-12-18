@@ -9,7 +9,7 @@ worktree, without asking for consent.**
 
 - Before editing files in a Git repository, follow the `using-git-worktrees` skill. Detect existing
   isolation first; if the current checkout is already a linked worktree, keep working there.
-- Use plain Git worktrees (herdr-core has no worktree command) at
+- Use plain Git worktrees at
   `~/.worktrees/<repo>/<branch>`, where `<repo>` is the basename of the main worktree. This matches
   the default root of the `/worktree` command, so both views agree.
 - Update `main` before you create the worktree.

@@ -84,10 +84,6 @@ for pattern in \
 	~/.hammerspoon \
 	~/.finicky.js \
 	~/.config/pi \
-	~/.config/herdr-app/settings.json \
-	~/.config/herdr-app/themes/rose-pine.json \
-	~/.config/herdr-app/layouts/main-auto.json \
-	~/.config/herdr-app/mods/auto-tabs \
 	~/.orbstack/vmconfig.json \
 	"$HOME/Library/Application Support/hex/settings.json"; do
 	rm -rf "$pattern" 2>/dev/null
@@ -101,17 +97,6 @@ mkdir -p "$HOME/.orbstack"
 # The Hex data directory holds history, logs, API tokens and GB of models.
 # Make sure it exists as a real directory, so stow links only settings.json.
 mkdir -p "$HOME/Library/Application Support/hex"
-
-# ~/.config/herdr-app holds the app's runtime state (socket, telemetry, generated guides).
-# Make sure it exists as a real directory, so stow only links settings.json and the theme
-# and does not fold the whole directory into the repo. The app writes settings.json
-# through the symlink (checked with herdr-app 0.1.12), so the link survives its saves.
-# layouts/ and mods/ also hold the app's shipped files, and the app writes
-# gpui-kit.d.ts and jsconfig.json into every mod folder. So mods/auto-tabs is a real
-# directory too, and stow links only the mod's own files.
-mkdir -p "$HOME/.config/herdr-app/themes" \
-	"$HOME/.config/herdr-app/layouts" \
-	"$HOME/.config/herdr-app/mods/auto-tabs"
 
 # Keep Claude's skill directory outside the checkout on a fresh install.
 mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
@@ -137,12 +122,3 @@ bash "$ROOT_DIR/scripts/setup-rex.sh"
 
 ### SSH server: Remote Login on, SSH keys only (needs sudo) ###
 bash "$ROOT_DIR/scripts/setup-ssh-server.sh" || echo "setup-ssh-server failed. Add a key to ~/.ssh/authorized_keys and run it again."
-
-### herdr-core (hc) for herdr-app ###
-# The herdr-app cask does not include hc. hc has no brew formula and no GitHub releases,
-# so mise cannot pin it. Upstream's installer checks the sha256 from the release
-# manifest. A remote machine that runs its own hc needs the same version.
-HC_VERSION="0.1.17"
-if [ "$("$HOME/.local/bin/hc" --version 2>/dev/null | awk '{print $2}')" != "$HC_VERSION" ]; then
-	curl -fsSL https://releases.herdr.dev/core/install.sh | HC_VERSION="$HC_VERSION" sh
-fi
