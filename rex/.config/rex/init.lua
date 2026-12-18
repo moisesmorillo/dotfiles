@@ -157,8 +157,15 @@ local function pause(seconds)
 		rex.sleep(seconds)
 		return
 	end
-	pcall(rex.exec, { "sleep", tostring(seconds) })
+	local ok, err = pcall(rex.exec, { "sleep", tostring(seconds) })
+	if not ok then
+		rex.log("error", "pause: no wait, the sleep program did not start: " .. tostring(err))
+	end
 end
+
+-- Seconds that browser_right waits before the paste. Increase it if the link goes to the
+-- pane that had focus before, which can occur on a slow connection.
+local PASTE_DELAY = 0.4
 
 rex.action({
 	name = "browser_right",
@@ -190,7 +197,7 @@ rex.action({
 		-- Queued client actions run after this function returns. Wait first, so the client
 		-- learns of the new pane and its focus. Without the wait, the paste went to the
 		-- pane that had focus before.
-		pause(0.4)
+		pause(PASTE_DELAY)
 		rex.client.queue("pane.paste")
 	end,
 })
