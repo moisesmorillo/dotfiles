@@ -7,7 +7,7 @@
 # so the Mac gets nothing from it. This script uses it as the stow directory instead.
 #
 # The sandbox can create the target files before this script runs. Stow does not link over
-# a plain file, so each one is copied once to <file>.pre-dotfiles and then removed.
+# a plain file, so each one is moved aside first (backup-stow-conflicts.sh).
 # --no-folding keeps the target directories real. A program that writes other files next to
 # a linked one then does not write them into this repository.
 #
@@ -38,13 +38,7 @@ for pkg_dir in "$STOW_DIR"/*/; do
 			;;
 		esac
 	fi
-	while IFS= read -r -d '' src; do
-		target="$TARGET_DIR/${src#"$pkg_dir"}"
-		if [ -e "$target" ] && [ ! -L "$target" ]; then
-			[ -e "$target.pre-dotfiles" ] || cp -a "$target" "$target.pre-dotfiles"
-			rm -f "$target"
-		fi
-	done < <(find "$pkg_dir" -type f -print0)
+	"$SCRIPT_DIR/backup-stow-conflicts.sh" "$pkg_dir" "$TARGET_DIR"
 	stow --no-folding -R -d "$STOW_DIR" -t "$TARGET_DIR" "$pkg" || {
 		echo "stow-devcontainer-packages: stow conflict in $pkg (see the message above)" >&2
 		exit 1
