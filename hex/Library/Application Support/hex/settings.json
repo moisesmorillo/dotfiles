@@ -58,8 +58,8 @@
   "dictation_hotkey": {
     "keys": [
       {
-        "code": 176,
-        "label": "Mic"
+        "code": 96,
+        "label": "F5"
       }
     ]
   },
@@ -146,7 +146,9 @@
     "gnome_meeting_capsules": false,
     "groups": {
       "annotate": true,
+      "dictation": true,
       "models": true,
+      "output": true,
       "shortcuts": true
     },
     "hide_meeting_menu_bar_timer": false,
@@ -168,20 +170,24 @@
     "keep_microphone_open_seconds": 60,
     "keep_on_clipboard": false,
     "keep_recordings": true,
+    "keyboard_shortcuts": false,
     "learn_from_corrections": false,
     "liquid_glass_hud": false,
     "live_chapters": false,
     "live_text": false,
     "live_typing": false,
+    "local_ocr": false,
     "meet_app_speaker_names": false,
     "meeting_api_status": false,
     "meeting_audio_source": false,
     "meeting_audio_source_choice": "all",
     "meeting_exclude_dictation": false,
     "meeting_import": false,
+    "meeting_import_cli": false,
     "meeting_indicator_display": false,
     "meeting_lifecycle_events": false,
     "meeting_microphone_mute": false,
+    "meeting_pause": true,
     "meeting_radar": false,
     "meeting_radar_terms": [],
     "meeting_retranscribe": true,
@@ -277,6 +283,7 @@
     "output_folder": "/Users/moisesmorillo/vaults/Vault/Work/Saptiva/Meetings/Transcripts",
     "providers": [],
     "recording_indicator_corner": "top_right",
+    "recording_indicator_display": "2",
     "show_recording_indicator": true,
     "speaker_names": true,
     "stop_when_call_ends": false,
@@ -420,7 +427,7 @@
   "sound_theme": "classic",
   "terminal_paste_hotkey": null,
   "transcription": {
-    "language": "es",
+    "language": "auto",
     "model": "qwen3_asr_1_7b"
   },
   "transcription_device": "auto",
@@ -447,6 +454,10 @@
     },
     {
       "language": "es",
+      "model": "parakeet_v3"
+    },
+    {
+      "language": "auto",
       "model": "qwen3_asr_1_7b"
     }
   ],
@@ -642,7 +653,8 @@
     },
     "SAML",
     "SSO",
-    "magic link"
+    "magic link",
+    "Studio"
   ],
   "vocabulary_boost": "normal"
 }
