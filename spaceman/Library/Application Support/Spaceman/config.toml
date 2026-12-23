@@ -1,0 +1,97 @@
+# Spaceman configuration.
+version = 1
+
+[shortcuts]
+modifier = "ctrl+alt"
+defaults = false
+
+[shortcuts.bindings]
+"ctrl+alt+cmd+shift+h" = "focus left"
+"ctrl+alt+cmd+shift+j" = "focus down"
+"ctrl+alt+cmd+shift+k" = "focus up"
+"ctrl+alt+cmd+shift+l" = "focus right"
+
+"ctrl+alt+cmd+shift+1"   = "switch 1"
+"ctrl+alt+cmd+shift+2"   = "switch 2"
+"ctrl+alt+cmd+shift+3"   = "switch 3"
+"ctrl+alt+cmd+shift+4"   = "switch 4"
+"ctrl+alt+cmd+shift+5"   = "switch 5"
+"ctrl+alt+cmd+shift+b"   = "switch B"
+"ctrl+alt+cmd+shift+c"   = "switch C"
+"ctrl+alt+cmd+shift+t"   = "switch T"
+"ctrl+alt+cmd+shift+w"   = "switch W"
+"ctrl+alt+cmd+shift+i"   = "switch I"
+"ctrl+alt+cmd+shift+tab" = "back-and-forth"
+
+"ctrl+alt+cmd+shift+left"  = "move-direction left"
+"ctrl+alt+cmd+shift+down"  = "move-direction down"
+"ctrl+alt+cmd+shift+up"    = "move-direction up"
+"ctrl+alt+cmd+shift+right" = "move-direction right"
+
+"ctrl+alt+cmd+shift+f" = "fullscreen"
+"ctrl+alt+cmd+shift+u" = "resize shrink"
+"ctrl+alt+cmd+shift+o" = "resize grow"
+
+"ctrl+alt+shift+1" = "move 1"
+"ctrl+alt+shift+2" = "move 2"
+"ctrl+alt+shift+3" = "move 3"
+"ctrl+alt+shift+4" = "move 4"
+"ctrl+alt+shift+5" = "move 5"
+"ctrl+alt+shift+b" = "move B"
+"ctrl+alt+shift+c" = "move C"
+"ctrl+alt+shift+t" = "move T"
+"ctrl+alt+shift+w" = "move W"
+"ctrl+alt+shift+i" = "move I"
+
+[[workspaces]]
+workspace = "B"
+monitor   = "main"
+
+[[workspaces]]
+workspace = "C"
+monitor   = "main"
+
+[[workspaces]]
+workspace = "T"
+monitor   = "main"
+
+[[workspaces]]
+workspace = "W"
+monitor   = "main"
+
+[[workspaces]]
+workspace = "I"
+monitor   = "main"
+
+[settings.gaps]
+inner = 7
+
+[[rules]]
+bundle_id = "com.superlogical.rex"
+action    = "route"
+workspace = "T"
+windows   = "all"
+
+[[rules]]
+bundle_id = "com.google.Chrome"
+action    = "route"
+workspace = "B"
+windows   = "all"
+
+[[rules]]
+bundle_id = "com.tinyspeck.slackmacgap"
+action    = "route"
+workspace = "W"
+windows   = "all"
+
+[[rules]]
+bundle_id = "com.openai.codex"
+action    = "route"
+workspace = "I"
+windows   = "all"
+
+[[rules]]
+bundle_id = "com.anthropic.claudefordesktop"
+action    = "route"
+workspace = "I"
+windows   = "all"
