@@ -110,7 +110,8 @@ stow_dotfiles() {
 	emulate -L zsh -o pipefail
 	log_info "*** Restowing dotfiles ***"
 	pushd ~/workspace/moisesmorillo/dotfiles >/dev/null || return
-	stow --ignore='network_utils' -R */
+	# The root .stow-local-ignore does not apply to packages, so ignore .DS_Store here.
+	stow --ignore='network_utils' --ignore='\.DS_Store' -R */
 	popd >/dev/null
 }
 #───────────────────────────────────────────────────────────────────────────────
