@@ -24,7 +24,6 @@ brew "terminal-notifier"
 brew "watch"
 brew "wget"
 brew "felixkratz/formulae/borders", trusted: true
-cask "nikitabobko/tap/aerospace"
 cask "claude"
 cask "font-jetbrains-mono-nerd-font"
 cask "karabiner-elements"
@@ -51,3 +50,4 @@ tap "oochernyshev/lockmic", "https://github.com/oochernyshev/lockmic"
 cask "oochernyshev/lockmic/lockmic"
 tap "aboudjem/tap"
 cask "aboudjem/tap/sleepless", trusted: true
+cask "anomalyco/tap/spaceman", trusted: true
